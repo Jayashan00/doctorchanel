@@ -7,7 +7,7 @@ import { makeSeed } from './seed.js';
 import { today, nowMin, toMin, fromMin, uid, localPhone, fmtTime, fmtDate, fill, appUrl } from './utils.js';
 import { tl, WA_DEFAULT } from './i18n.js';
 
-const KEY = 'suwaya_clinic_v5';
+const KEY = 'suwaya_clinic_v6';
 const mem = {};
 const ls = {
   get(k, s = 'localStorage') { try { return window[s].getItem(k); } catch { return mem[k] ?? null; } },
@@ -18,7 +18,7 @@ const ls = {
 function load() {
   try {
     const s = JSON.parse(ls.get(KEY));
-    if (!s || s.v !== 5) return null;
+    if (!s || s.v !== 6) return null;
     if (s.demo && s.seedDate !== today()) return null; // demo data is refreshed every day so the queue is always "today"
     return s;
   } catch { return null; }
@@ -177,7 +177,7 @@ export function createBooking(inp, a = actor()) {
     Object.assign(p, { dob: inp.dob || p.dob || '', gender: inp.gender || p.gender || '', whatsapp: localPhone(inp.whatsapp || phone) });
     if (inp.password) d.accounts[phone] = { password: inp.password };
     const b = { id: uid('b'), ref: 'SW' + Math.floor(1000 + Math.random() * 9000), token: ctx.nextToken, doctorId: inp.doctorId, sessionId: inp.sessionId, date: inp.date, patientId: p.id,
-      name, dob: p.dob, gender: p.gender, phone, whatsapp: p.whatsapp, source: inp.source || 'online', status: inp.arrived ? 'arrived' : 'booked', paid: !!inp.paid, fee: ctx.doc.fee,
+      name, dob: p.dob, gender: p.gender, phone, whatsapp: p.whatsapp, source: inp.source || 'online', status: inp.arrived ? 'arrived' : 'booked', paid: !!inp.paid || !ctx.doc.fee, fee: ctx.doc.fee,
       note: inp.note || '', lang: inp.lang || 'si', createdAt: Date.now(), by: a.role, wa: {} };
     if (inp.arrived) b.checkedInAt = Date.now();
     d.bookings.push(b);
@@ -280,7 +280,7 @@ export function finishConsult(bookingId, data, mode, a = actor()) {
     else {
       b.status = 'pharmacy';
       const items = mode === 'pharmacy' ? (c.rx || []).map((r) => { const m = d.meds.find((x) => x.id === r.medId); return { medId: r.medId || null, name: r.name, qty: Number(r.qty) || 0, price: m ? m.price : 0 }; }) : [];
-      d.dispenses.push({ id: uid('x'), bookingId, consultId: c.id, mode: mode === 'pharmacy' ? 'digital' : 'handwritten', status: 'pending', items, consultFee: b.paid ? 0 : b.fee, createdAt: Date.now() });
+      d.dispenses.push({ id: uid('x'), bookingId, consultId: c.id, mode: mode === 'pharmacy' ? 'digital' : 'handwritten', status: 'pending', items, charge: c.charge || null, consultFee: b.paid ? 0 : b.fee, createdAt: Date.now() });
       note(d, 'r:pharmacy', mode === 'pharmacy' ? 'n.rxNew' : 'n.rxChit', { token: b.token, name: b.name });
       note(d, 'p:' + b.phone, 'n.goPharmacy', { token: b.token, name: b.name });
     }
@@ -310,18 +310,50 @@ function takeStock(m, qty) {
   return qty - left;
 }
 // Pharmacist hands over the medicine: stock goes down, the visit is completed everywhere at once.
-export function dispense(dispId, items, a = actor()) {
+export function dispense(dispId, items, a = actor(), pay = {}) {
   update((d) => {
     const x = d.dispenses.find((q) => q.id === dispId);
     if (!x || x.status === 'done') return false;
     const b = d.bookings.find((q) => q.id === x.bookingId);
     x.items = items.filter((i) => Number(i.qty) > 0);
     x.items.forEach((i) => { const m = d.meds.find((q) => q.id === i.medId); if (m) { takeStock(m, Number(i.qty)); if (medStock(m) <= m.reorder) note(d, 'r:pharmacy', 'n.lowStock', { med: `${m.name} ${m.strength}`, qty: medStock(m) }); } });
-    x.total = x.items.reduce((s, i) => s + i.qty * i.price, 0) + (x.consultFee || 0);
+    x.sub = x.items.reduce((s, i) => s + i.qty * i.price, 0) + (x.consultFee || 0);
+    x.total = pay.total != null ? Number(pay.total) : x.sub;
+    x.cash = pay.cash != null && pay.cash !== '' ? Number(pay.cash) : null;
+    // Did the pharmacy give exactly what the doctor prescribed?
+    const c = d.consults.find((q) => q.id === x.consultId);
+    if (c && x.mode === 'digital') {
+      const diff = [];
+      (c.rx || []).forEach((r) => { const it = x.items.find((i) => i.name === r.name); if (!it) diff.push(`- ${r.name}`); else if (Number(it.qty) !== Number(r.qty)) diff.push(`${r.name}: ${r.qty} > ${it.qty}`); });
+      x.items.forEach((i) => { if (!(c.rx || []).some((r) => r.name === i.name)) diff.push(`+ ${i.name} x ${i.qty}`); });
+      x.match = diff.length === 0; x.diff = diff;
+    }
     x.status = 'done'; x.doneAt = Date.now(); x.by = a.who;
-    if (b) { b.status = 'done'; b.doneAt = Date.now(); b.paid = true; note(d, 'r:doctor', 'n.dispensed', { token: b.token, name: b.name }); note(d, 'r:reception', 'n.dispensed', { token: b.token, name: b.name }); note(d, 'p:' + b.phone, 'n.thanks', { name: b.name });
+    if (b) { b.status = 'done'; b.doneAt = Date.now(); b.paid = true; note(d, 'r:doctor', x.match === false ? 'n.dispensedDiff' : 'n.dispensed', { token: b.token, name: b.name }); note(d, 'r:reception', 'n.dispensed', { token: b.token, name: b.name }); note(d, 'p:' + b.phone, 'n.thanks', { name: b.name });
       logIt(d, a, 'log.dispensed', { token: b.token, name: b.name, total: x.total }); }
   });
+}
+// Patient is not there: mark absent and move straight to the next number.
+export function absentNext(doctorId, date, sessionId, a = actor()) {
+  let called = null;
+  update((d) => {
+    const ctx = sessionCtx(d, doctorId, date, sessionId);
+    const target = ctx && (ctx.current || ctx.waiting.find((b) => b.status === 'arrived') || ctx.waiting[0]);
+    if (!target) return false;
+    const row = d.bookings.find((x) => x.id === target.id);
+    row.status = 'noshow'; delete row.startedAt;
+    logIt(d, a, 'log.status', { token: row.token, name: row.name, from: target.status, status: 'noshow' });
+    const c2 = sessionCtx(d, doctorId, date, sessionId);
+    const next = c2.waiting.find((b) => b.status === 'arrived') || c2.waiting[0];
+    if (next) { const n = d.bookings.find((x) => x.id === next.id); n.status = 'consulting'; n.startedAt = Date.now(); n.checkedInAt = n.checkedInAt || Date.now(); note(d, 'p:' + n.phone, 'n.yourTurn', { token: n.token, name: n.name }); called = n; }
+    nudgeQueue(d, doctorId, date, sessionId);
+  });
+  return called;
+}
+// Doctor is not coming on a day (can be set days ahead): every session that day is cancelled and patients are told.
+export function setDayOff(doctorId, date, off) {
+  const doc = state.doctors.find((x) => x.id === doctorId);
+  sessionsOn(doc, date).forEach((se) => setSession(doctorId, date, se.id, { status: off ? 'cancelled' : 'scheduled' }));
 }
 
 // End of day: nothing is left hanging in the queue, a summary is kept in history.
@@ -347,7 +379,7 @@ export function daySummary(s, date) {
   const by = (st) => list.filter((b) => b.status === st).length;
   const ids = new Set(list.map((b) => b.id));
   const disp = s.dispenses.filter((x) => ids.has(x.bookingId) && x.status === 'done');
-  const medIncome = disp.reduce((a, x) => a + x.items.reduce((q, i) => q + i.qty * i.price, 0), 0);
+  const medIncome = disp.reduce((a, x) => a + (x.total != null ? x.total - (x.consultFee || 0) : x.items.reduce((q, i) => q + i.qty * i.price, 0)), 0);
   const feeIncome = list.filter((b) => b.paid && b.status !== 'cancelled').reduce((a, b) => a + (b.fee || 0), 0);
   const src = {}; list.forEach((b) => { if (b.status !== 'cancelled') src[b.source] = (src[b.source] || 0) + 1; });
   return { total: list.length, seen: by('done') + by('pharmacy'), waiting: by('booked') + by('arrived') + by('consulting'), cancelled: by('cancelled'), noshow: by('noshow'), medIncome, feeIncome, income: medIncome + feeIncome, src };

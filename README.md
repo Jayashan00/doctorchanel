@@ -12,6 +12,14 @@ and staff screens hide the doctor picker. If a second doctor is ever added in **
 doctor list and filters appear automatically. For each new client: change the doctor, clinic name, photos and
 letterhead in Admin, then deploy a separate copy on Vercel.
 
+## Dispensary mode (no channelling fee)
+
+The demo doctor's fee is 0, so the app behaves as an ordinary dispensary: no booking or consultation charge is shown
+anywhere and the bill is for medicine only. The doctor can tick symptoms, optionally add pressure and other readings,
+and tell the pharmacy to charge a patient less, more or nothing. The pharmacy screen works as a small POS (adjust the
+amount, cash given, balance) and prints an 80 mm bill. The doctor sees each patient's medicine as soon as it is given,
+marked "as prescribed" or "changed". If you set a fee above 0 in Admin > Doctors, the fee and paid/unpaid fields return.
+
 ## Photos
 
 The demo doctors, hero pictures and medicine thumbnails are free stock photos that load from Pexels' servers

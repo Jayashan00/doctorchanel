@@ -21,17 +21,21 @@ function DispCard({ x }) {
   const [items, setItems] = useState(() => x.items.map((i) => ({ ...i, k: uid('i') })));
   const [q, setQ] = useState('');
   const [fee, setFee] = useState(x.consultFee > 0);
+  const [pct, setPct] = useState(x.charge ? Number(x.charge.pct) || 0 : 0); const [amt, setAmt] = useState(''); const [cash, setCash] = useState('');
   if (!b) return null;
   const hits = q.trim() ? s.meds.filter((m) => `${m.name} ${m.strength}`.toLowerCase().includes(q.toLowerCase())).slice(0, 6) : [];
   const medTotal = items.reduce((a, i) => a + Number(i.qty || 0) * i.price, 0);
-  const total = medTotal + (fee ? x.consultFee : 0);
+  const sub = medTotal + (fee ? x.consultFee : 0);
+  const total = amt !== '' ? Number(amt) || 0 : Math.max(0, Math.round(sub * (1 + pct / 100)));
+  const bal = cash !== '' ? Number(cash) - total : null;
   const patch = (k, pch) => setItems(items.map((i) => (i.k === k ? { ...i, ...pch } : i)));
   const give = async () => {
     const short = items.filter((i) => { const m = s.meds.find((z) => z.id === i.medId); return m && medStock(m) < Number(i.qty); });
     if (short.length && !(await ask({ title: t('shortQ'), text: t('shortText', { names: short.map((i) => i.name).join(', ') }), ok: t('giveAnyway') }))) return;
     if (!fee) update((d) => { const r = d.dispenses.find((z) => z.id === x.id); if (r) r.consultFee = 0; });
-    dispense(x.id, items.map(({ k, ...i }) => ({ ...i, qty: Number(i.qty) || 0 })));
+    dispense(x.id, items.map(({ k, ...i }) => ({ ...i, qty: Number(i.qty) || 0 })), undefined, { total, cash });
     toast(t('givenDone', { n: pad(b.token) }));
+    openDoc({ type: 'receipt', dispId: x.id });
   };
   return (
     <div className="card disp">
@@ -39,7 +43,7 @@ function DispCard({ x }) {
         <span className="tok lg">{pad(b.token)}</span>
         <div className="grow"><b>{b.name}</b><div className="muted small">{b.dob ? ageText(b.dob) : ''}{b.gender ? ` ${b.gender}` : ''}, {docName(s, b.doctorId, me.lang)}</div></div>
       </div>
-      <div className="row gap-s wrap"><span className={`pill ${x.mode === 'digital' ? 'ok' : 'warn'}`}><Icon n={x.mode === 'digital' ? 'paper-plane-tilt' : 'note-pencil'} /> {t('mode.' + x.mode)}</span>{b.paid && <span className="pill ok"><Icon n="money" /> {t('feePaid', { fee: money(b.fee) })}</span>}</div>
+      <div className="row gap-s wrap"><span className={`pill ${x.mode === 'digital' ? 'ok' : 'warn'}`}><Icon n={x.mode === 'digital' ? 'paper-plane-tilt' : 'note-pencil'} /> {t('mode.' + x.mode)}</span>{b.paid && b.fee > 0 && <span className="pill ok"><Icon n="money" /> {t('feePaid', { fee: money(b.fee) })}</span>}</div>
       {p && p.allergies && <div className="banner danger sm"><Icon n="warning" fill /> {t('allergies')}: {p.allergies}</div>}
       {x.mode === 'handwritten' && items.length === 0 && <div className="muted small">{t('chitHint')}</div>}
       <div className="disp-items">
@@ -57,15 +61,15 @@ function DispCard({ x }) {
       <div className="search sm"><Icon n="plus" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('addMedBill')} aria-label={t('addMedBill')} /></div>
       {hits.length > 0 && <div className="medhits">{hits.map((m) => <button type="button" key={m.id} onClick={() => { setItems([...items, { k: uid('i'), medId: m.id, name: `${m.name} ${m.strength}`, qty: 1, price: m.price }]); setQ(''); }}><Icon n="pill" /><span className="grow"><b>{m.name}</b> {m.strength}</span><span className="pill">{t('inStock', { n: medStock(m) })}</span></button>)}</div>}
       <div className="bill">
-        <div><span>{t('medicines')}</span><b>{money(medTotal)}</b></div>
+        <div><span>{t('pos.sub')}</span><b>{money(sub)}</b></div>
         {x.consultFee > 0 && <label className="check"><input type="checkbox" checked={fee} onChange={(e) => setFee(e.target.checked)} /><span className="grow">{t('consultFee')}</span><b>{money(x.consultFee)}</b></label>}
-        {x.consultFee === 0 && <div className="muted small"><span>{t('consultFee')}</span><span>{t('paid')}</span></div>}
-        <div className="bill-total"><span>{t('total')}</span><b>{money(total)}</b></div>
+        {x.charge && Number(x.charge.pct) !== 0 && <div className="docsays"><Icon n="stethoscope" /> {t('docSays')}: <b>{t('chg.' + x.charge.pct)}</b></div>}
+        <Chips className="scroll tight" value={amt !== '' ? '' : String(pct)} onChange={(v) => { setPct(Number(v)); setAmt(''); }} options={[0, -25, -50, -100, 25].map((n) => ({ v: String(n), l: t('chg.' + n) }))} />
+        <div className="pos-row"><label><span>{t('pos.total')}</span><input className="input big" inputMode="decimal" value={amt !== '' ? amt : total} onChange={(e) => setAmt(e.target.value)} /></label><label><span>{t('pos.cash')}</span><input className="input big" inputMode="decimal" value={cash} placeholder="0" onChange={(e) => setCash(e.target.value)} /></label></div>
+        <div className="bill-total"><span>{bal != null ? t('pos.bal') : t('pos.total')}</span><b className={bal != null && bal < 0 ? 'c-danger' : ''}>{money(bal != null ? bal : total)}</b></div>
       </div>
-      <Btn kind="primary" block icon="seal-check" fillIcon onClick={give}>{t('giveMedicine')}</Btn>
-      <div className="row gap-s">
-        {c && c.rx.length > 0 && <Btn kind="soft" size="sm" className="grow" icon="prescription" onClick={() => openDoc({ type: 'rx', consultId: c.id })}>{t('doc.rx')}</Btn>}
-      </div>
+      <Btn kind="primary" block icon="printer" fillIcon onClick={give}>{t('pos.give')}</Btn>
+      {c && c.rx.length > 0 && <Btn kind="soft" size="sm" icon="prescription" onClick={() => openDoc({ type: 'rx', consultId: c.id })}>{t('doc.rx')}</Btn>}
     </div>
   );
 }
@@ -88,7 +92,7 @@ function Sales() {
       <div className="stats"><Stat n={list.length} label={t('billsN')} icon="receipt" /><Stat n={money(med).replace('.00', '')} label={t('medIncome')} icon="pill" tone="wide" /><Stat n={money(tot).replace('.00', '')} label={t('total')} icon="hand-coins" tone="wide ok" /></div>
       <div className="list card flush">
         {list.map((x) => { const b = s.bookings.find((q) => q.id === x.bookingId); return (
-          <button type="button" key={x.id} className="li" onClick={() => openDoc({ type: 'invoice', dispId: x.id })}><span className="tok">{b ? pad(b.token) : '-'}</span><div className="grow"><b>{b ? b.name : ''}</b><div className="muted small">{fmtTs(x.doneAt, me.lang)}, {t('itemsN', { n: x.items.length })}</div></div><b>{money(x.total)}</b><Icon n="printer" /></button>
+          <button type="button" key={x.id} className="li" onClick={() => openDoc({ type: 'receipt', dispId: x.id })}><span className="tok">{b ? pad(b.token) : '-'}</span><div className="grow"><b>{b ? b.name : ''}</b><div className="muted small">{fmtTs(x.doneAt, me.lang)}, {t('itemsN', { n: x.items.length })}</div></div><b>{money(x.total)}</b><Icon n="printer" /></button>
         ); })}
         {list.length === 0 && <Empty icon="receipt" title={t('noSales')} />}
       </div>

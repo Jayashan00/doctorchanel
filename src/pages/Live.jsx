@@ -19,12 +19,15 @@ export function LiveBoard({ q }) {
   const [lang, setLang] = useState(me.lang);
   const [sound, setSound] = useState(false);
   useEffect(() => { if (!tv) { setLang(me.lang); return; } const order = ['si', 'en', 'ta']; const i = setInterval(() => setLang((l) => order[(order.indexOf(l) + 1) % 3]), 8000); return () => clearInterval(i); }, [tv, me.lang]);
-  const rows = [];
-  s.doctors.forEach((d) => sessionsOn(d, today()).forEach((se) => rows.push(sessionCtx(s, d.id, today(), se.id))));
-  let live = rows.filter((c) => !['ended', 'cancelled'].includes(c.st.status));
-  if (!live.length) live = rows.slice(-2);
-  live = live.slice(0, 3);
+  // One card per doctor: the session running now, otherwise the next one today.
+  let live = [];
+  s.doctors.filter((d) => d.active).forEach((d) => {
+    const cs = sessionsOn(d, today()).map((se) => sessionCtx(s, d.id, today(), se.id));
+    const pick = cs.find((c) => ['arrived', 'onway', 'break'].includes(c.st.status)) || cs.find((c) => !['ended', 'cancelled'].includes(c.st.status)) || cs[cs.length - 1];
+    if (pick) live.push({ ...pick, later: cs.find((c) => c !== pick && c.st.status === 'scheduled' && toMin(c.sess.start) > toMin(pick.sess.start)) });
+  });
   live.sort((a, b) => (a.current ? 0 : 1) - (b.current ? 0 : 1) || toMin(a.sess.start) - toMin(b.sess.start));
+  live = live.slice(0, 3);
   const sig = live.map((c) => (c.current ? c.current.token : 0)).join(',');
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } if (sound) chime(); }, [sig]);
@@ -49,7 +52,7 @@ export function LiveBoard({ q }) {
               <div><h2>{c.doc.name[lang]}</h2><div className="bcard-sub">{T('spec.' + c.doc.spec)}, {T('room')} {c.doc.room}</div></div>
               <SessionPill st={c.st} lang={lang} />
             </div>
-            <div className="bcard-now"><span>{T('nowServing')}</span><b key={c.current ? c.current.token : 'x'} className={c.current ? '' : 'idle'}>{c.current ? pad(c.current.token) : '–'}</b></div>
+            <div className="bcard-now"><span>{T('nowServing')}</span>{c.current ? <b key={c.current.token}>{pad(c.current.token)}</b> : <em className="idle"><Icon n="hourglass-medium" /> {T(c.waiting.length ? 'board.wait' : 'noneWaiting')}</em>}</div>
             <div className="bcard-next">
               <span>{T('nextUp')}</span>
               <div className="bcard-toks">{c.waiting.slice(0, 5).map((b) => <i key={b.id} className={b.status === 'arrived' ? 'here' : ''}>{pad(b.token)}</i>)}{c.waiting.length === 0 && <em>{T('noneWaiting')}</em>}</div>
@@ -58,6 +61,7 @@ export function LiveBoard({ q }) {
               <div><Icon n="users-three" /> {T('waitingN', { n: c.waiting.length })}</div>
               <div><Icon n="timer" /> {T('perPatient')}: {T('mins', { n: c.avg })}</div>
               <div><Icon n="clock" /> {fmtTime(c.sess.start, lang)} – {fmtTime(c.sess.end, lang)}</div>
+              {c.later && <div><Icon n="calendar-dots" /> {T('board.later')}: {fmtTime(c.later.sess.start, lang)}</div>}
             </div>
           </section>
         ))}

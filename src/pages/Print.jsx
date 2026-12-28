@@ -5,12 +5,12 @@ import { createPortal } from 'react-dom';
 import { useStore, useMe, sessionCtx, queueInfo } from '../store.js';
 import { t, tl } from '../i18n.js';
 import { Icon, Btn, IconBtn, QR } from '../ui.jsx';
-import { fmtDate, fmtTime, ageOf, money, pad, waLink, appUrl, prettyPhone, today } from '../utils.js';
+import { fmtDate, fmtTime, fmtTs, ageOf, money, pad, waLink, appUrl, prettyPhone, today, ymd } from '../utils.js';
 
 let cur = null;
 const subs = new Set();
 export const openDoc = (d) => { cur = d; subs.forEach((f) => f()); };
-const DOC_TITLE = { rx: 'doc.rx', lab: 'doc.lab', referral: 'doc.referral', cert: 'doc.cert', invoice: 'doc.invoice', ticket: 'ticketTitle', qr: 'qrPoster' };
+const DOC_TITLE = { rx: 'doc.rx', lab: 'doc.lab', referral: 'doc.referral', cert: 'doc.cert', invoice: 'doc.invoice', receipt: 'doc.receipt', ticket: 'ticketTitle', qr: 'qrPoster' };
 
 const ageStr = (dob, lang) => { const a = ageOf(dob); if (!a) return '-'; return a.y >= 2 ? tl(lang, 'ageY', { y: a.y }) : tl(lang, 'ageM', { m: a.y * 12 + a.m }); };
 
@@ -94,6 +94,29 @@ export function DocPaper({ d, lang }) {
         <div className="tk-row">{b.name}</div>
         {q.est && <div className="tk-row">{T('yourTime')}: <b>{fmtTime(q.est, lang)}</b></div>}
         <div className="tk-qr"><QR text={appUrl('#/scan')} size={110} /><span>{T('qrHint')}</span></div>
+      </div>
+    );
+  }
+  if (d.type === 'receipt' && disp) {
+    const sub = disp.items.reduce((a, i) => a + i.qty * i.price, 0) + (disp.consultFee || 0);
+    const total = disp.total != null ? disp.total : sub; const at = disp.doneAt || Date.now();
+    return (
+      <div className="paper slip-paper rcpt" lang={lang}>
+        <div className="tk-clinic">{s.clinic.name[lang]}</div>
+        <div className="tk-row">{s.clinic.address[lang]}</div>
+        <div className="tk-row">{T('tel')}: {prettyPhone(s.clinic.phone)}</div>
+        <div className="rc-line" />
+        <div className="rc-two"><span>{fmtDate(ymd(new Date(at)), lang, 'med')} {fmtTs(at, lang)}</span><span>{T('no')} {b ? pad(b.token) : ''}</span></div>
+        <div className="rc-two"><b>{p.name}</b><span>{b ? b.ref : ''}</span></div>
+        <div className="rc-line" />
+        {disp.items.map((i, n) => <div key={n} className="rc-item"><span>{i.name}</span><span>{i.qty} x {money(i.price).replace('Rs. ', '')}</span><b>{money(i.qty * i.price).replace('Rs. ', '')}</b></div>)}
+        <div className="rc-line" />
+        <div className="rc-two"><span>{T('pos.sub')}</span><span>{money(sub)}</span></div>
+        {total !== sub && <div className="rc-two"><span>{T('pos.disc')}</span><span>{total < sub ? '-' : '+'} {money(Math.abs(sub - total))}</span></div>}
+        <div className="rc-two rc-total"><b>{T('total')}</b><b>{money(total)}</b></div>
+        {disp.cash != null && <><div className="rc-two"><span>{T('pos.cash')}</span><span>{money(disp.cash)}</span></div><div className="rc-two"><span>{T('pos.bal')}</span><span>{money(disp.cash - total)}</span></div></>}
+        <div className="rc-line" />
+        <div className="tk-row">{T('ref.thanks')}</div>
       </div>
     );
   }

@@ -152,7 +152,7 @@ export function Book({ doctorId, q }) {
     <div className="page book">
       <div className="back-row"><IconBtn icon="arrow-left" label={t('back')} onClick={() => go('/dr/' + doctorId)} /><h1>{q.re ? t('reschedule') : t('bookTitle')}</h1></div>
       <div className="card doc slim">
-        <div className="row gap"><DocFace d={doc} className="sm" /><div className="grow"><h3>{L(doc.name)}</h3><div className="doc-spec">{t('spec.' + doc.spec)}</div><div className="muted small">{doc.quals}</div></div><div className="fee"><b>{money(doc.fee).replace('.00', '')}</b><span>{t('fee')}</span></div></div>
+        <div className="row gap"><DocFace d={doc} className="sm" /><div className="grow"><h3>{L(doc.name)}</h3><div className="doc-spec">{t('spec.' + doc.spec)}</div><div className="muted small">{doc.quals}</div></div>{doc.fee > 0 && <div className="fee"><b>{money(doc.fee).replace('.00', '')}</b><span>{t('fee')}</span></div>}</div>
       </div>
 
       <h2 className="step"><b>1</b>{t('pickDate')}</h2>
@@ -191,7 +191,7 @@ export function Book({ doctorId, q }) {
 
       <div className="sticky-cta">
         <div className="cta-info">
-          {chosen ? <><span className="tok">{pad(chosen.nextToken)}</span><div className="grow"><b>{fmtDate(date, me.lang, 'short')}, {fmtTime(chosen.sess.start, me.lang)}</b><div className="muted small">{t('payAtClinic', { fee: money(doc.fee) })}</div></div></> : <span className="muted">{t('err.session')}</span>}
+          {chosen ? <><span className="tok">{pad(chosen.nextToken)}</span><div className="grow"><b>{fmtDate(date, me.lang, 'short')}, {fmtTime(chosen.sess.start, me.lang)}</b><div className="muted small">{doc.fee > 0 ? t('payAtClinic', { fee: money(doc.fee) }) : t('noCharge')}</div></div></> : <span className="muted">{t('err.session')}</span>}
         </div>
         <Btn kind="primary" block icon="check" disabled={busy || !chosen} onClick={submit}>{t('confirmBooking')}</Btn>
       </div>
@@ -223,7 +223,7 @@ export function Ticket({ id }) {
           <div><span>{t('session')}</span><b>{fmtTime(c.sess.start, me.lang)} – {fmtTime(c.sess.end, me.lang)}</b></div>
           <div><span>{t('yourTime')}</span><b>{q.est ? fmtTime(q.est, me.lang) : '-'}</b></div>
           <div><span>{t('patient')}</span><b>{b.name}{b.dob ? `, ${ageText(b.dob)}` : ''}</b></div>
-          <div><span>{t('fee')}</span><b>{money(b.fee)} {b.paid ? `(${t('paid')})` : ''}</b></div>
+          {b.fee > 0 && <div><span>{t('fee')}</span><b>{money(b.fee)} {b.paid ? `(${t('paid')})` : ''}</b></div>}
           <div><span>{t('room')}</span><b>{c.doc.room}</b></div>
           <div><span>{t('refNo')}</span><b>{b.ref}</b></div>
         </div>

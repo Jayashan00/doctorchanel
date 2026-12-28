@@ -20,7 +20,7 @@ export function makeSeed() {
   const allDays = [0, 1, 2, 3, 4, 5, 6];
 
   const doctors = [
-    { id: 'd1', name: { en: 'Dr. Nimal Perera', si: 'වෛද්‍ය නිමල් පෙරේරා', ta: 'வைத்தியர் நிமல் பெரேரா' }, photo: px(6762876, 480, 560), gender: 'M', exp: 22, langs: ['si', 'en'], bio: { en: 'Family doctor for adults and children, with 22 years in general practice after serving in government hospitals. Looks after fever, diabetes, blood pressure, asthma and minor injuries.', si: 'රජයේ රෝහල්වල සේවයෙන් පසු වසර 22ක් පවුල් වෛද්‍ය සේවයේ යෙදී සිටින, වැඩිහිටියන් සහ දරුවන් සඳහා වන පවුල් වෛද්‍යවරයෙකි. උණ, දියවැඩියාව, අධි රුධිර පීඩනය, ඇදුම සහ සුළු තුවාල සඳහා ප්‍රතිකාර කරයි.', ta: 'அரச வைத்தியசாலைகளில் பணியாற்றிய பின் 22 ஆண்டுகள் குடும்ப மருத்துவத்தில் அனுபவம் பெற்ற, பெரியவர்களுக்கும் குழந்தைகளுக்குமான குடும்ப வைத்தியர். காய்ச்சல், நீரிழிவு, இரத்த அழுத்தம், ஆஸ்துமா மற்றும் சிறு காயங்களுக்கு சிகிச்சை அளிக்கிறார்.' }, spec: 'gp', quals: 'MBBS (Colombo), DFM', slmc: '21458', fee: 1500, avgMin: 6, room: '1', active: true, signature: '', stamp: '',
+    { id: 'd1', name: { en: 'Dr. Nimal Perera', si: 'වෛද්‍ය නිමල් පෙරේරා', ta: 'வைத்தியர் நிமல் பெரேரா' }, photo: px(6762876, 480, 560), gender: 'M', exp: 22, langs: ['si', 'en'], bio: { en: 'Family doctor for adults and children, with 22 years in general practice after serving in government hospitals. Looks after fever, diabetes, blood pressure, asthma and minor injuries.', si: 'රජයේ රෝහල්වල සේවයෙන් පසු වසර 22ක් පවුල් වෛද්‍ය සේවයේ යෙදී සිටින, වැඩිහිටියන් සහ දරුවන් සඳහා වන පවුල් වෛද්‍යවරයෙකි. උණ, දියවැඩියාව, අධි රුධිර පීඩනය, ඇදුම සහ සුළු තුවාල සඳහා ප්‍රතිකාර කරයි.', ta: 'அரச வைத்தியசாலைகளில் பணியாற்றிய பின் 22 ஆண்டுகள் குடும்ப மருத்துவத்தில் அனுபவம் பெற்ற, பெரியவர்களுக்கும் குழந்தைகளுக்குமான குடும்ப வைத்தியர். காய்ச்சல், நீரிழிவு, இரத்த அழுத்தம், ஆஸ்துமா மற்றும் சிறு காயங்களுக்கு சிகிச்சை அளிக்கிறார்.' }, spec: 'gp', quals: 'MBBS (Colombo), DFM', slmc: '21458', fee: 0, avgMin: 6, room: '1', active: true, signature: '', stamp: '',
       sessions: [{ id: 's1', days: allDays, start: fromMin(liveStart), end: fromMin(liveEnd), max: 40 }, other], leave: [] },
     { id: 'd2', name: { en: 'Dr. Fathima Rizwan', si: 'වෛද්‍ය ෆාතිමා රිස්වාන්', ta: 'வைத்தியர் பாத்திமா ரிஸ்வான்' }, photo: px(38250861, 480, 560), gender: 'F', exp: 14, langs: ['ta', 'en', 'si'], bio: { en: 'Children\'s doctor for newborns to teenagers: growth and vaccination advice, fever, wheezing, allergies and feeding problems.', si: 'අලුත උපන් බිළිඳුන්ගේ සිට යෞවනයන් දක්වා ළමා රෝග වෛද්‍යවරියකි: වර්ධනය සහ එන්නත් උපදෙස්, උණ, හතිය, අසාත්මිකතා සහ ආහාර ගැටලු.', ta: 'பிறந்த குழந்தைகள் முதல் பதின்ம வயதினர் வரையான சிறுவர் நல வைத்தியர்: வளர்ச்சி மற்றும் தடுப்பூசி ஆலோசனை, காய்ச்சல், மூச்சிரைப்பு, ஒவ்வாமை மற்றும் உணவுப் பிரச்சினைகள்.' }, spec: 'paed', quals: 'MBBS, DCH, MD (Paediatrics)', slmc: '30217', fee: 2000, avgMin: 8, room: '2', active: true, signature: '', stamp: '',
       sessions: [{ id: 's1', days: [1, 2, 3, 4, 5, 6], start: '17:00', end: '20:00', max: 25 }], leave: [] },
@@ -57,7 +57,7 @@ export function makeSeed() {
   const B = (n, pid, status, source, extra = {}) => {
     const p = pat(pid);
     return { id: 'b' + n, ref: 'SW' + (1000 + n), token: n, doctorId: 'd1', sessionId: 's1', date: t, patientId: pid, name: p.name, dob: p.dob, gender: p.gender, phone: p.phone, whatsapp: p.whatsapp,
-      source, status, paid: false, fee: 1500, note: '', lang: 'si', createdAt: now - 86400000 + n * 600000, by: source === 'online' ? 'patient' : 'reception', wa: {}, ...extra };
+      source, status, paid: true, fee: 0, note: '', lang: 'si', createdAt: now - 86400000 + n * 600000, by: source === 'online' ? 'patient' : 'reception', wa: {}, ...extra };
   };
   const m = 60000;
   const bookings = [
@@ -130,18 +130,18 @@ export function makeSeed() {
     C('c6', 'b6', 'p7', t, { complaint: 'Gastritis symptoms', diagnosis: 'Dyspepsia', rxMode: 'handwritten' }),
     C('c101', 'b101', 'p1', past, { ts: now - 21 * 86400000, complaint: 'Fever, body aches', diagnosis: 'Viral fever', vitals: { temp: '38.6', bp: '120/80', pulse: '90', weight: '71' }, advice: 'Drink plenty of fluids. Return if fever continues beyond 3 days.', rx: [rx('m1', 2, 'tds', 3), rx('m19', 1, 'tds', 2), rx('m5', 1, 'nocte', 3)], tests: ['FBC (Full Blood Count)', 'Dengue NS1 Antigen'], nextVisit: addDays(past, 3) }),
   ];
-  const Dp = (id, bookingId, consultId, mode, status, items, extra = {}) => ({ id, bookingId, consultId, mode, status, items, consultFee: 1500, createdAt: now - 20 * m, ...extra });
+  const Dp = (id, bookingId, consultId, mode, status, items, extra = {}) => ({ id, bookingId, consultId, mode, status, items, consultFee: 0, createdAt: now - 20 * m, ...extra });
   const itemsOf = (cid) => consults.find((c) => c.id === cid).rx.map((r) => ({ medId: r.medId, name: r.name, qty: r.qty, price: meds.find((x) => x.id === r.medId).price }));
   const tot = (it) => it.reduce((s, i) => s + i.qty * i.price, 0);
-  const dispenses = ['c1', 'c2', 'c3', 'c4'].map((cid, i) => { const it = itemsOf(cid); return Dp('x' + (i + 1), 'b' + (i + 1), cid, 'digital', 'done', it, { total: tot(it) + 1500, doneAt: now - (37 - i * 6) * m }); });
+  const dispenses = ['c1', 'c2', 'c3', 'c4'].map((cid, i) => { const it = itemsOf(cid); return Dp('x' + (i + 1), 'b' + (i + 1), cid, 'digital', 'done', it, { total: tot(it), match: true, doneAt: now - (37 - i * 6) * m }); });
   dispenses.push(Dp('x5', 'b5', 'c5', 'digital', 'pending', itemsOf('c5')));
   dispenses.push(Dp('x6', 'b6', 'c6', 'handwritten', 'pending', []));
-  dispenses.push(Dp('x101', 'b101', 'c101', 'digital', 'done', itemsOf('c101'), { total: tot(itemsOf('c101')) + 1500, doneAt: now - 21 * 86400000 + 15 * m, createdAt: now - 21 * 86400000 }));
+  dispenses.push(Dp('x101', 'b101', 'c101', 'digital', 'done', itemsOf('c101'), { total: tot(itemsOf('c101')), match: true, doneAt: now - 21 * 86400000 + 15 * m, createdAt: now - 21 * 86400000 }));
 
   return {
-    v: 5, rev: 1, demo: true, seedDate: t, orders: [],
+    v: 6, rev: 1, demo: true, seedDate: t, orders: [],
     clinic: {
-      name: { en: 'Dr. Nimal Perera Family Clinic', si: 'වෛද්‍ය නිමල් පෙරේරා පවුල් සායනය', ta: 'வைத்தியர் நிமல் பெரேரா குடும்ப மருத்துவ நிலையம்' },
+      name: { en: 'Dr. Nimal Perera Dispensary', si: 'වෛද්‍ය නිමල් පෙරේරා බෙහෙත් ශාලාව', ta: 'வைத்தியர் நிமல் பெரேரா மருந்தகம்' },
       address: { en: 'No. 45, Temple Road, Maharagama', si: 'අංක 45, පන්සල පාර, මහරගම', ta: 'இல. 45, கோவில் வீதி, மகரகம' },
       phone: '0110000045', whatsapp: '0770000045', email: 'hello@suwaya.example', regNo: 'PHSRC/GP/0000', logo: '', mapUrl: 'https://maps.google.com/?q=Maharagama', heroVideo: '', slides: HERO.map((id) => px(id, 1400, 800)),
     },

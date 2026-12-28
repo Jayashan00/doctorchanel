@@ -4,7 +4,7 @@ import { useStore, useMe, update, getState, setStatus, finishConsult, saveConsul
 import { t, L } from '../i18n.js';
 import { Icon, Btn, IconBtn, Field, Input, Select, Area, Seg, Chips, Empty, toast, ask, go, Avatar, Photo } from '../ui.jsx';
 import { medImg } from '../photos.js';
-import { today, addDays, fmtDate, money, pad, readImage, uid } from '../utils.js';
+import { today, addDays, fmtDate, fmtTs, money, pad, readImage, uid, ymd } from '../utils.js';
 import { TESTS, REFER_TO, UNIT, PER_DAY } from '../seed.js';
 import { Shell } from '../App.jsx';
 import { ageText } from './Patient.jsx';
@@ -14,6 +14,7 @@ import { Reports } from './Admin.jsx';
 import { openDoc, DocPaper } from './Print.jsx';
 
 const FREQS = ['od', 'bd', 'tds', 'qid', 'mane', 'nocte', 'sos'];
+const QUICK = ['fever', 'cough', 'cold', 'pain', 'head', 'gastric', 'wheeze', 'loose', 'bp', 'sugar', 'wound'];
 const calcQty = (r, med) => (med && ['syr', 'inh', 'crm'].includes(med.form) ? 1 : r.freq === 'sos' ? Math.max(1, Math.ceil(Number(r.dose) * Number(r.days))) : Math.ceil(Number(r.dose || 0) * PER_DAY[r.freq] * Number(r.days || 0)));
 
 function Stepper({ value, onChange, step = 1, min = 0.5, label }) {
@@ -77,13 +78,15 @@ function Consult({ bookingId }) {
   const b = s.bookings.find((x) => x.id === bookingId);
   const p = b && s.patients.find((x) => x.id === b.patientId);
   const ex = s.consults.find((x) => x.bookingId === bookingId);
-  const [c, setC] = useState(() => ({ vitals: {}, complaint: (b && b.note) || '', diagnosis: '', advice: '', rx: [], tests: [], referral: null, cert: null, nextVisit: '', ...(ex ? JSON.parse(JSON.stringify(ex)) : {}), allergies: (p && p.allergies) || '' }));
+  const [c, setC] = useState(() => ({ vitals: {}, complaint: (b && b.note) || '', diagnosis: '', advice: '', rx: [], tests: [], referral: null, cert: null, nextVisit: '', charge: { pct: 0, amount: '' }, ...(ex ? JSON.parse(JSON.stringify(ex)) : {}), allergies: (p && p.allergies) || '' }));
   const [moreTests, setMoreTests] = useState(false); const [custom, setCustom] = useState('');
+  const [showVit, setShowVit] = useState(() => !!(ex && Object.values(ex.vitals || {}).some(Boolean))); const [showNotes, setShowNotes] = useState(() => !!(ex && (ex.diagnosis || ex.advice)));
   if (!b || !p) return <div className="page"><Empty icon="clipboard-text" title={t('notFound')}><Btn kind="primary" onClick={() => go('/doctor/today')}>{t('back')}</Btn></Empty></div>;
   const set = (k, v) => setC((o) => ({ ...o, [k]: v }));
   const vit = (k, v) => setC((o) => ({ ...o, vitals: { ...o.vitals, [k]: v } }));
   const hist = patientHistory(s, p.id).filter((x) => x.bookingId !== bookingId && x.rxMode !== 'draft');
-  const data = () => ({ vitals: c.vitals, complaint: c.complaint, diagnosis: c.diagnosis, advice: c.advice, rx: c.rx.map((r) => ({ ...r, dose: Number(r.dose) || 1, days: Number(r.days) || 1, qty: Number(r.qty) || 0 })), tests: c.tests, referral: c.referral && (c.referral.to || c.referral.reason) ? c.referral : null, cert: c.cert && c.cert.days ? c.cert : null, nextVisit: c.nextVisit, allergies: c.allergies });
+  const last = hist.find((h) => Object.values(h.vitals || {}).some(Boolean));
+  const data = () => ({ vitals: c.vitals, complaint: c.complaint, diagnosis: c.diagnosis, advice: c.advice, rx: c.rx.map((r) => ({ ...r, dose: Number(r.dose) || 1, days: Number(r.days) || 1, qty: Number(r.qty) || 0 })), charge: c.charge, tests: c.tests, referral: c.referral && (c.referral.to || c.referral.reason) ? c.referral : null, cert: c.cert && c.cert.days ? c.cert : null, nextVisit: c.nextVisit, allergies: c.allergies });
   const print = (type) => {
     const d = data(); delete d.allergies;
     saveConsultDraft(bookingId, d);
@@ -126,20 +129,22 @@ function Consult({ bookingId }) {
         </details>
       )}
 
-      <div className="card">
-        <h2><Icon n="heartbeat" /> {t('vitals')}</h2>
-        <div className="vitals">
+      <div className="card form">
+        <h2><Icon n="notepad" /> {t('quick')}</h2>
+        <div className="chips">{QUICK.map((k) => { const w = t('dx.' + k); const on = (c.complaint || '').split(', ').includes(w); return <button type="button" key={k} className={`chip ${on ? 'on' : ''}`} onClick={() => set('complaint', on ? c.complaint.split(', ').filter((x) => x !== w).join(', ') : [c.complaint, w].filter(Boolean).join(', '))}>{on && <Icon n="check" />}{w}</button>; })}</div>
+        {last && <div className="banner sm"><Icon n="clock-clockwise" /> <span>{t('lastVitals')} ({fmtDate(last.date, me.lang, 'short')}): {[['bp', 'BP'], ['pulse', t('pulse')], ['weight', t('weight')], ['sugar', t('sugar')]].filter(([k]) => last.vitals[k]).map(([k, l]) => `${l} ${last.vitals[k]}`).join(', ')}</span></div>}
+        <label className="check head"><input type="checkbox" checked={showVit} onChange={(e) => setShowVit(e.target.checked)} /><Icon n="heartbeat" /><b>{t('addVitals')}</b></label>
+        {showVit && <div className="vitals">
           {[['bp', 'BP', '120/80', 'mmHg'], ['pulse', t('pulse'), '72', '/min'], ['temp', t('temp'), '37.0', '°C'], ['weight', t('weight'), '60', 'kg'], ['spo2', 'SpO₂', '98', '%'], ['sugar', t('sugar'), '110', 'mg/dL']].map(([k, l, ph, u]) => (
             <label key={k}><span>{l} <small>{u}</small></span><input className="input" value={c.vitals[k] || ''} onChange={(e) => vit(k, e.target.value)} placeholder={ph} inputMode={k === 'bp' ? 'text' : 'decimal'} /></label>
           ))}
-        </div>
-      </div>
-
-      <div className="card form">
-        <h2><Icon n="notepad" /> {t('notes')}</h2>
-        <Field label={t('complaint')}><Area value={c.complaint} onChange={(e) => set('complaint', e.target.value)} placeholder={t('ph.complaint')} /></Field>
-        <Field label={t('diagnosis')}><Input value={c.diagnosis} onChange={(e) => set('diagnosis', e.target.value)} placeholder={t('ph.diagnosis')} /></Field>
-        <Field label={t('advice')}><Area value={c.advice} onChange={(e) => set('advice', e.target.value)} placeholder={t('ph.advice')} /></Field>
+        </div>}
+        <label className="check head"><input type="checkbox" checked={showNotes} onChange={(e) => setShowNotes(e.target.checked)} /><Icon n="note-pencil" /><b>{t('addNotes')}</b></label>
+        {showNotes && <>
+          <Field label={t('complaint')}><Area value={c.complaint} onChange={(e) => set('complaint', e.target.value)} placeholder={t('ph.complaint')} /></Field>
+          <Field label={t('diagnosis')}><Input value={c.diagnosis} onChange={(e) => set('diagnosis', e.target.value)} placeholder={t('ph.diagnosis')} /></Field>
+          <Field label={t('advice')}><Area value={c.advice} onChange={(e) => set('advice', e.target.value)} placeholder={t('ph.advice')} /></Field>
+        </>}
       </div>
 
       <div className="card">
@@ -185,6 +190,7 @@ function Consult({ bookingId }) {
 
       {!done && (
         <div className="finish">
+          <div className="chg"><span className="field-label"><Icon n="hand-coins" /> {t('charge')}</span><Chips className="scroll tight" value={String(c.charge.pct)} onChange={(v) => set('charge', { pct: Number(v), amount: '' })} options={[0, -25, -50, -100, 25].map((n) => ({ v: String(n), l: t('chg.' + n) }))} /></div>
           <Btn kind="primary" block icon="paper-plane-tilt" fillIcon onClick={() => finish('pharmacy')}>{t('sendPharmacy')}</Btn>
           <div className="row gap-s">
             <Btn kind="soft" className="grow" icon="note-pencil" onClick={() => finish('handwritten')}>{t('handwritten')}</Btn>
@@ -193,6 +199,22 @@ function Consult({ bookingId }) {
         </div>
       )}
       {done && <Btn kind="primary" block icon="floppy-disk" onClick={() => { const d = data(); delete d.allergies; saveConsultDraft(bookingId, d); toast(t('saved')); }}>{t('save')}</Btn>}
+    </div>
+  );
+}
+
+// The doctor sees every patient's medicine the moment it is handed over, and whether it matched the prescription.
+function GivenToday() {
+  const s = useStore(); const me = useMe();
+  const list = s.dispenses.filter((x) => x.status === 'done' && x.doneAt && ymd(new Date(x.doneAt)) === today()).sort((a, b) => b.doneAt - a.doneAt);
+  if (!list.length) return null;
+  return (
+    <div className="card">
+      <h2><Icon n="seal-check" /> {t('givenToday')}</h2>
+      <div className="list">{list.slice(0, 12).map((x) => { const b = s.bookings.find((q) => q.id === x.bookingId); return (
+        <div key={x.id} className="li"><span className="tok">{b ? pad(b.token) : '-'}</span><div className="grow"><b>{b ? b.name : ''}</b><div className="muted small">{fmtTs(x.doneAt, me.lang)}, {money(x.total || 0)}</div>{x.match === false && <div className="small c-danger">{(x.diff || []).join('; ')}</div>}</div>
+          {x.mode !== 'digital' ? <span className="pill warn"><Icon n="note-pencil" /> {t('mode.handwritten')}</span> : x.match === false ? <span className="pill danger"><Icon n="warning" /> {t('changed')}</span> : <span className="pill ok"><Icon n="check-circle" fill /> {t('matched')}</span>}</div>
+      ); })}</div>
     </div>
   );
 }
@@ -273,6 +295,7 @@ export function Doctor({ tab = 'today', sub }) {
           {tab === 'today' && (<>
             <QueueBoard pick={pick} set={set} lockDoctor={!!myDoc} mode="doctor" onConsult={consult} />
             {atPharm > 0 && <div className="banner"><Icon n="pill" fill /><div>{t('atPharmacyN', { n: atPharm })}</div></div>}
+            <GivenToday />
           </>)}
           {tab === 'patients' && <><h1>{t('tab.patients')}</h1><PatientsTab /></>}
           {tab === 'stock' && <><h1>{t('tab.stock')}</h1><Inventory /></>}

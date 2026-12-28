@@ -1,6 +1,6 @@
 /* Suwaya: lagoon teal, turmeric token numbers, leaf green for "live". Mobile first. */
 @font-face { font-family: 'Figtree'; src: url('./assets/fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
-@font-face { font-family: 'Bricolage'; src: url('./assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Bricolage'; src: url('./assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0020-002C, U+002E-007E, U+00A0-00FF; }
 @font-face { font-family: 'Noto Sinhala'; src: url('./assets/fonts/sinhala.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Noto Tamil'; src: url('./assets/fonts/tamil.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC; }
 
@@ -495,3 +495,28 @@ section { display: flex; flex-direction: column; gap: 10px; } section .sec-head 
 .solo-book { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; } .solo-book .avail { grid-template-columns: repeat(6, 1fr); margin: 0; } .solo-book .avail-d { background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.7); } .solo-book .avail-d.ok { background: #fff; color: var(--lagoon-d); }
 .solo-book .finder-go { grid-column: auto; padding: 0 14px; line-height: 1.2; min-height: 50px; height: auto; } .finder-go:disabled { opacity: 0.5; }
 @media (min-width: 760px) { .finder.solo { grid-template-columns: 120px 1fr 400px; gap: 22px; align-items: center; } .solo-book { grid-column: auto; } .solo-main h2 { font-size: 1.7rem; } .solo-spec { font-size: 1rem; } .solo-meta, .solo-live { font-size: 0.92rem; } }
+
+/* waiting-room screen: always fits one screen, nothing cut off */
+.bcard-now em.idle { font-style: normal; font-size: clamp(1rem, 2.2vw, 1.9rem); opacity: 0.75; display: flex; align-items: center; gap: 10px; text-align: center; padding: 3vh 0; line-height: 1.4; }
+@media (min-width: 860px) {
+  .board { height: 100dvh; overflow: hidden; } .board-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  .bcard { min-height: 0; overflow: hidden; gap: clamp(8px, 1.6vh, 18px); padding: clamp(12px, 2.4vh, 26px) clamp(14px, 2vw, 28px); }
+  .bcard-now { flex: 1 1 0; min-height: 0; padding: 1vh 1vw; }
+  .bcard-now b, .board-grid.n2 .bcard-now b, .board-grid.n3 .bcard-now b { line-height: 0.95; }
+  .board-grid.n3 .bcard-now b { font-size: clamp(3.5rem, min(8.5vw, 24vh), 11rem); } .board-grid.n2 .bcard-now b { font-size: clamp(4rem, min(12vw, 28vh), 14rem); }
+  /* one doctor: number on the left, queue details on the right */
+  .board-grid.n1 .bcard { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(16px, 2.5vw, 40px); }
+  .board-grid.n1 .bcard-head { grid-column: 1 / -1; } .board-grid.n1 .bcard-now { grid-column: 1; grid-row: 2 / 4; }
+  .board-grid.n1 .bcard-now b { font-size: clamp(6rem, min(24vw, 46vh), 24rem); } .board-grid.n1 .bcard-now span { font-size: clamp(1.1rem, 2vw, 2rem); }
+  .board-grid.n1 .bcard-next { grid-column: 2; align-self: center; flex-direction: column; align-items: flex-start; gap: 14px; } .board-grid.n1 .bcard-next > span { font-size: clamp(1rem, 1.8vw, 1.7rem); }
+  .board-grid.n1 .bcard-toks { gap: 12px; } .board-grid.n1 .bcard-toks i { font-size: clamp(1.8rem, 3.6vw, 3.6rem); padding: 4px 18px; border-radius: 14px; }
+  .board-grid.n1 .bcard-foot { grid-column: 2; flex-direction: column; gap: 8px; font-size: clamp(0.95rem, 1.5vw, 1.4rem); }
+  .board-grid.n1 .bcard h2 { font-size: clamp(1.4rem, 2.6vw, 2.4rem); }
+}
+
+/* point-of-sale bill and printed receipt */
+.pos-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pos-row label { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--ink-2); } .input.big { font-family: var(--display); font-size: 1.25rem; font-weight: 800; text-align: right; min-height: 50px; }
+.docsays { background: var(--kaha-l); color: #6b4500; border-radius: 9px; padding: 6px 10px; font-size: 0.86rem; display: flex; gap: 6px; align-items: center; justify-content: flex-start !important; }
+.chg { display: flex; flex-direction: column; gap: 4px; }
+.paper.rcpt { align-items: stretch; text-align: left; font-size: 9pt; gap: 1mm; } .rcpt .tk-clinic, .rcpt .tk-row { text-align: center; } .rc-line { border-top: 1px dashed #333; margin: 1.5mm 0; }
+.rc-two { display: flex; justify-content: space-between; gap: 3mm; } .rc-total { font-size: 12pt; margin-top: 1mm; } .rc-item { display: grid; grid-template-columns: 1fr auto; gap: 0 3mm; } .rc-item span:first-child { grid-column: 1 / -1; font-weight: 700; } .rc-item b { text-align: right; }

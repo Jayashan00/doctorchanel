@@ -50,7 +50,7 @@ function SoloPanel({ d }) {
       <div className="solo-main">
         <h2>{L(d.name)}</h2>
         <div className="solo-spec">{t('spec.' + d.spec)}, {d.quals}</div>
-        <div className="solo-meta"><span><Icon n="medal" /> {t('expN', { n: d.exp })}</span><span><Icon n="translate" /> {(d.langs || []).map((x) => LANG_NAME[x]).join(', ')}</span><span><Icon n="hand-coins" /> {money(d.fee).replace('.00', '')}</span></div>
+        <div className="solo-meta"><span><Icon n="medal" /> {t('expN', { n: d.exp })}</span><span><Icon n="translate" /> {(d.langs || []).map((x) => LANG_NAME[x]).join(', ')}</span>{d.fee > 0 ? <span><Icon n="hand-coins" /> {money(d.fee).replace('.00', '')}</span> : <span><Icon n="hand-coins" /> {t('noChargeS')}</span>}</div>
         {now && <div className="solo-live"><SessionPill st={now.st} lang={me.lang} /><span>{t('nowServing')} <b>{now.current ? pad(now.current.token) : '–'}</b></span><span>{t('waitingN', { n: now.waiting.length })}</span></div>}
       </div>
       <div className="solo-book">
@@ -97,7 +97,7 @@ export function DoctorCard({ d, date }) {
         <div className="dcard-meta"><span><Icon n="medal" /> {t('expN', { n: d.exp })}</span><span><Icon n="translate" /> {(d.langs || []).map((x) => LANG_NAME[x]).join(', ')}</span></div>
         <div className="avail">{days.map((x) => <a key={x.date} href={x.first ? `#/book/${d.id}?d=${x.date}&s=${x.first.sess.id}` : undefined} className={`avail-d ${x.first ? 'ok' : ''}`}><span>{x.date === today() ? t('today') : fmtDate(x.date, me.lang, 'wd')}</span><b>{parseYmd(x.date).getDate()}</b><small>{!x.open ? '–' : x.left > 0 ? x.left : t('full')}</small></a>)}</div>
         <div className="dcard-foot">
-          <div><b className="price">{money(d.fee).replace('.00', '')}</b>{pick && <div className="muted small">{dayLabel(pick.date, me.lang)}, {fmtTime(pick.first.sess.start, me.lang)}</div>}</div>
+          <div>{d.fee > 0 && <b className="price">{money(d.fee).replace('.00', '')}</b>}{pick && <div className="muted small">{dayLabel(pick.date, me.lang)}, {fmtTime(pick.first.sess.start, me.lang)}</div>}</div>
           <Btn kind="primary" icon="calendar-plus" disabled={!pick} onClick={() => go(`/book/${d.id}?d=${pick.date}&s=${pick.first.sess.id}`)}>{t('book')}</Btn>
         </div>
       </div>
@@ -205,7 +205,7 @@ export function DoctorPage({ id }) {
               <div><Icon n="medal" /><b>{t('expN', { n: d.exp })}</b><span>{t('experience')}</span></div>
               <div><Icon n="translate" /><b>{(d.langs || []).map((x) => LANG_NAME[x]).join(', ')}</b><span>{t('speaks')}</span></div>
               <div><Icon n="identification-card" /><b>{d.slmc}</b><span>{t('slmc')}</span></div>
-              <div><Icon n="hand-coins" /><b>{money(d.fee).replace('.00', '')}</b><span>{t('fee')}</span></div>
+              <div><Icon n="hand-coins" /><b>{d.fee > 0 ? money(d.fee).replace('.00', '') : t('noChargeS')}</b><span>{t('fee')}</span></div>
             </div>
           </div>
         </section>

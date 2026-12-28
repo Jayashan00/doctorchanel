@@ -1,6 +1,6 @@
 // Front desk: today's queue, quick bookings (walk-in / phone / WhatsApp), calendar, patients, end of day.
 import React, { useEffect, useMemo, useState } from 'react';
-import { useStore, useMe, useTick, sessionsOn, sessionCtx, queueInfo, createBooking, setStatus, callNext, setSession, waText, markWa, moveBooking, setPaid, defaultSession, closeDay, reopenDay, daySummary, docName, patientHistory, notifText } from '../store.js';
+import { useStore, useMe, useTick, sessionsOn, sessionCtx, queueInfo, createBooking, setStatus, callNext, absentNext, setDayOff, setSession, waText, markWa, moveBooking, setPaid, defaultSession, closeDay, reopenDay, daySummary, docName, patientHistory, notifText } from '../store.js';
 import { t, L, tl } from '../i18n.js';
 import { Icon, Btn, IconBtn, Sheet, Field, Input, Select, Area, Seg, Chips, StatusBadge, SourceTag, Empty, Stat, toast, ask, go, useForm, Avatar } from '../ui.jsx';
 import { today, addDays, fmtDate, fmtTime, fmtTs, validPhone, localPhone, prettyPhone, waLink, telLink, money, pad, parseYmd, ymd, dobFromAge, hmOf, fromMin, nowMin } from '../utils.js';
@@ -59,7 +59,7 @@ export function DoctorStatus({ ctx }) {
   );
 }
 
-const smartWa = (ctx, b, q) => (b.status === 'booked' && ctx.st.status === 'onway' ? 'delay' : q && q.ahead <= 2 && ctx.isToday ? 'turn' : ctx.isToday ? 'reminder' : 'confirm');
+const smartWa = (ctx, b, q) => (ctx.st.status === 'cancelled' ? 'cancel' : b.status === 'booked' && ctx.st.status === 'onway' ? 'delay' : q && q.ahead <= 2 && ctx.isToday ? 'turn' : ctx.isToday ? 'reminder' : 'confirm');
 export function WaBtn({ b, type, label }) {
   const s = useStore();
   const ctx = sessionCtx(s, b.doctorId, b.date, b.sessionId); const q = queueInfo(s, b);
@@ -79,7 +79,7 @@ function BookingSheet({ b, onClose }) {
   const live = ['booked', 'arrived', 'consulting', 'pharmacy'].includes(b.status);
   return (
     <Sheet title={`${pad(b.token)}  ${b.name}`} sub={`${b.dob ? ageText(b.dob) : ''}${b.gender ? ', ' + t(b.gender === 'M' ? 'male' : 'female') : ''}`} onClose={onClose}>
-      <div className="row gap-s wrap"><StatusBadge s={b.status} /><SourceTag s={b.source} /><span className={`pill ${b.paid ? 'ok' : 'warn'}`}><Icon n="money" /> {b.paid ? t('paid') : t('unpaid')} {money(b.fee)}</span></div>
+      <div className="row gap-s wrap"><StatusBadge s={b.status} /><SourceTag s={b.source} />{b.fee > 0 && <span className={`pill ${b.paid ? 'ok' : 'warn'}`}><Icon n="money" /> {b.paid ? t('paid') : t('unpaid')} {money(b.fee)}</span>}</div>
       <div className="kvs">
         <div><span>{t('phone')}</span><a href={telLink(b.phone)}>{prettyPhone(b.phone)}</a></div>
         <div><span>WhatsApp</span><a href={waLink(b.whatsapp || b.phone)} target="_blank" rel="noreferrer">{prettyPhone(b.whatsapp || b.phone)}</a></div>
@@ -102,7 +102,7 @@ function BookingSheet({ b, onClose }) {
       )}
       <h3>{t('actions')}</h3>
       <div className="grid2">
-        <Btn kind="soft" icon="money" onClick={() => { setPaid(b.id, !b.paid); toast(b.paid ? t('unpaid') : t('paid')); }}>{b.paid ? t('markUnpaid') : t('markPaid')}</Btn>
+        {b.fee > 0 && <Btn kind="soft" icon="money" onClick={() => { setPaid(b.id, !b.paid); toast(b.paid ? t('unpaid') : t('paid')); }}>{b.paid ? t('markUnpaid') : t('markPaid')}</Btn>}
         <Btn kind="soft" icon="printer" onClick={() => openDoc({ type: 'ticket', bookingId: b.id })}>{t('printSlip')}</Btn>
         {b.status === 'booked' && <Btn kind="soft" icon="check-circle" onClick={() => act('arrived', t('checkedIn'))}>{t('act.checkin')}</Btn>}
         {b.status === 'arrived' && <Btn kind="soft" icon="arrow-u-up-left" onClick={() => act('booked')}>{t('act.undoCheckin')}</Btn>}
@@ -144,7 +144,7 @@ export function QueueRow({ b, ctx, onOpen, mode, onConsult }) {
         <span className="tok">{pad(b.token)}</span>
         <span className="grow">
           <b>{b.name}</b>
-          <span className="qrow-meta">{b.dob && <span>{ageText(b.dob)}{b.gender ? ` ${b.gender}` : ''}</span>}<SourceTag s={b.source} />{!b.paid && b.status !== 'cancelled' && <span className="unpaid">{t('unpaid')}</span>}</span>
+          <span className="qrow-meta">{b.dob && <span>{ageText(b.dob)}{b.gender ? ` ${b.gender}` : ''}</span>}<SourceTag s={b.source} />{b.fee > 0 && !b.paid && b.status !== 'cancelled' && <span className="unpaid">{t('unpaid')}</span>}</span>
         </span>
         <span className="col ta-r gap-xs"><StatusBadge s={b.status} />{waitingSt && q && q.est && <small className="muted">{fmtTime(q.est, me.lang)}</small>}</span>
       </button>
@@ -173,12 +173,16 @@ export function QueueBoard({ pick, set, lockDoctor, mode = 'reception', onConsul
   rows = [...rows].sort((a, b) => (flt === 'active' ? (a.status === 'consulting' ? -1 : b.status === 'consulting' ? 1 : a.status === 'pharmacy' && b.status !== 'pharmacy' ? 1 : b.status === 'pharmacy' && a.status !== 'pharmacy' ? -1 : a.token - b.token) : a.token - b.token));
   const next = ctx.waiting.find((b) => b.status === 'arrived') || ctx.waiting[0];
   const doNext = () => { const b = callNext(pick.doctorId, pick.date, pick.sessionId); if (b) { toast(t('calledN', { n: b.token }), 'info', 'megaphone'); if (onConsult) onConsult(b); } else toast(t('queueEmpty')); };
+  const doAbsent = async () => { const who = ctx.current || next; if (!who) return; if (!(await ask({ title: t('absentQ', { n: pad(who.token) }), text: t('absentText', { name: who.name }), ok: t('absentNext') }))) return; const b = absentNext(pick.doctorId, pick.date, pick.sessionId); toast(b ? t('calledN', { n: b.token }) : t('queueEmpty'), 'info', 'megaphone'); if (b && onConsult) onConsult(b); };
+  const off = ctx.st.status === 'cancelled';
   const openRow = s.bookings.find((x) => open && x.id === open.id);
   return (
     <>
       <SessionBar pick={pick} set={set} lockDoctor={lockDoctor} />
       {closed && <div className="banner"><Icon n="lock-key" fill /><div><b>{t('dayClosed')}</b><div>{t('dayClosedSub', { seen: closed.seen, noshow: closed.noshow })}</div></div></div>}
-      {ctx.isToday && !closed && <DoctorStatus ctx={ctx} />}
+      {off && <div className="banner danger"><Icon n="calendar-x" fill /><div className="grow"><b>{t('docOffOn')}</b><div>{t('docOffHint')}</div></div><Btn size="sm" kind="soft" icon="arrow-u-up-left" onClick={() => { setDayOff(pick.doctorId, pick.date, false); toast(t('saved')); }}>{t('undo')}</Btn></div>}
+      {ctx.isToday && !closed && !off && <DoctorStatus ctx={ctx} />}
+      {!off && !closed && pick.date >= today() && ctx.st.status !== 'arrived' && <Btn kind="danger-soft" icon="calendar-x" onClick={async () => { if (await ask({ title: t('docOffQ'), text: t('docOffText', { date: fmtDate(pick.date, me.lang), n: ctx.waiting.length }), ok: t('docOff'), danger: true })) { setDayOff(pick.doctorId, pick.date, true); toast(t('docOffOn')); } }}>{t('docOff')}</Btn>}
       <div className="nowbar">
         <div className="nowbar-now"><span>{t('nowServing')}</span><b>{ctx.current ? pad(ctx.current.token) : '--'}</b>{ctx.current && <small>{ctx.current.name}</small>}</div>
         <div className="nowbar-stats">
@@ -192,8 +196,10 @@ export function QueueBoard({ pick, set, lockDoctor, mode = 'reception', onConsul
             <Btn kind="accent" className="grow" icon="megaphone" fillIcon onClick={doNext} disabled={!next && !ctx.current}>{next ? t('callNextN', { n: pad(next.token) }) : ctx.current ? t('finishCurrent') : t('queueEmpty')}</Btn>
             {mode === 'doctor' && ctx.current && <Btn kind="onDark" icon="clipboard-text" onClick={() => onConsult(ctx.current)}>{t('openConsult')}</Btn>}
             {mode !== 'doctor' && <Btn kind="onDark" icon="whatsapp-logo" fillIcon onClick={() => setRemind(true)}>{t('remindAll')}</Btn>}
+            {(ctx.current || next) && <Btn kind="onDark" icon="user-minus" onClick={doAbsent}>{t('absentNext')}</Btn>}
           </div>
         )}
+        {off && ctx.waiting.length > 0 && <div className="nowbar-acts"><Btn kind="onDark" icon="whatsapp-logo" fillIcon onClick={() => setRemind(true)}>{t('remindAll')}</Btn></div>}
       </div>
       <div className="search"><Icon n="magnifying-glass" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchQueue')} aria-label={t('searchQueue')} />{q && <IconBtn icon="x" label={t('clear')} onClick={() => setQ('')} />}</div>
       <Chips className="scroll" value={flt} onChange={setFlt} options={[{ v: 'active', l: t('flt.active'), n: cnt(...filters.active) }, { v: 'waiting', l: t('waiting'), n: cnt(...filters.waiting) }, { v: 'pharmacy', l: t('st.pharmacy'), n: cnt('pharmacy') }, { v: 'done', l: t('st.done'), n: cnt('done') }, { v: 'off', l: t('flt.off'), n: cnt(...filters.off) }]} />
@@ -260,7 +266,7 @@ export function NewBooking({ pick, set, onDone }) {
         {!f.sameWa && <Field label={t('waNumber')}><Input {...bind('whatsapp')} inputMode="tel" placeholder="07X XXX XXXX" /></Field>}
         <Field label={t('msgLang')}><Seg value={f.lang} onChange={(v) => setF('lang', v)} options={[{ v: 'si', l: 'සිංහල' }, { v: 'en', l: 'English' }, { v: 'ta', l: 'தமிழ்' }]} /></Field>
         <div className="row gap wrap">
-          <label className="check"><input type="checkbox" checked={f.paid} onChange={(e) => setF('paid', e.target.checked)} /><span>{t('feePaid', { fee: ctx ? money(ctx.doc.fee) : '' })}</span></label>
+          {ctx && ctx.doc.fee > 0 && <label className="check"><input type="checkbox" checked={f.paid} onChange={(e) => setF('paid', e.target.checked)} /><span>{t('feePaid', { fee: money(ctx.doc.fee) })}</span></label>}
           {f.source === 'walkin' && pick.date === today() && <label className="check"><input type="checkbox" checked={f.arrived} onChange={(e) => setF('arrived', e.target.checked)} /><span>{t('alreadyHere')}</span></label>}
         </div>
         <Field label={t('reason')}><Input {...bind('note')} placeholder={t('ph.reason')} /></Field>
@@ -375,7 +381,7 @@ export function DaySummary({ date }) {
       <Stat n={d.waiting} label={t('waiting')} icon="hourglass-medium" />
       <Stat n={d.cancelled} label={t('st.cancelled')} icon="x-circle" />
       <Stat n={d.noshow} label={t('st.noshow')} icon="user-minus" />
-      <Stat n={money(d.feeIncome).replace('.00', '')} label={t('feeIncome')} icon="hand-coins" tone="wide" />
+      {d.feeIncome > 0 && <Stat n={money(d.feeIncome).replace('.00', '')} label={t('feeIncome')} icon="hand-coins" tone="wide" />}
       <Stat n={money(d.medIncome).replace('.00', '')} label={t('medIncome')} icon="pill" tone="wide" />
     </div>
   );
