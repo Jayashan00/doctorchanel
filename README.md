@@ -4,6 +4,14 @@ A mobile-first web app for Sri Lankan doctors who run their own dispensary, chan
 Everything works in Sinhala, English and Tamil. "Suwaya" and the sample clinic are placeholders: change the
 name, logo, doctors and messages in **Admin > Clinic / Settings**.
 
+## One doctor or several
+
+The demo is set up as a **single-doctor practice**, which is how the product is sold. With one active doctor the
+home page shows that doctor, the next free numbers and a Book button directly: there is no doctor search or list,
+and staff screens hide the doctor picker. If a second doctor is ever added in **Admin > Doctors**, the search panel,
+doctor list and filters appear automatically. For each new client: change the doctor, clinic name, photos and
+letterhead in Admin, then deploy a separate copy on Vercel.
+
 ## Photos
 
 The demo doctors, hero pictures and medicine thumbnails are free stock photos that load from Pexels' servers

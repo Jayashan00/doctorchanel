@@ -6,7 +6,7 @@ export const SERVICE = { book: 7108346, medicine: 4169384, pharmacy: 14797864, l
 export const medImg = (m) => (m && m.img) || px(['tab', 'cap'].includes(m && m.form) ? 5207333 : 4169384, 160, 160);
 // Source pages, for credit and for checking each picture.
 export const CREDITS = {
-  6762876: 'Usman Yousaf', 6762862: 'Usman Yousaf', 38250861: 'Ab Pixels', 32254665: 'Pexels contributor', 38618414: 'Hiếu Lê',
+  6762876: 'Usman Yousaf', 38618417: 'Hiếu Lê', 38250861: 'Ab Pixels', 32254665: 'Pexels contributor', 38618414: 'Hiếu Lê',
   7659566: 'Thirdman', 14797855: 'World Sikh Organization of Canada', 14797864: 'World Sikh Organization of Canada', 7108334: 'Pavel Danilyuk', 7108346: 'Pavel Danilyuk',
   4031503: 'Edward Jenner', 8600447: 'Towfiqu barbhuiya', 4169384: 'Pexels contributor', 5207333: 'Pexels contributor',
 };

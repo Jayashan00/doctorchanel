@@ -22,7 +22,7 @@ export function SessionBar({ pick, set, lockDoctor, days = 7 }) {
   const sess = sessionsOn(doc, pick.date);
   return (
     <div className="sessbar">
-      {!lockDoctor && <Chips className="scroll" value={pick.doctorId} onChange={(v) => set({ doctorId: v })} options={s.doctors.filter((d) => d.active).map((d) => ({ v: d.id, l: L(d.name), icon: 'stethoscope' }))} />}
+      {!lockDoctor && s.doctors.filter((d) => d.active).length > 1 && <Chips className="scroll" value={pick.doctorId} onChange={(v) => set({ doctorId: v })} options={s.doctors.filter((d) => d.active).map((d) => ({ v: d.id, l: L(d.name), icon: 'stethoscope' }))} />}
       <div className="row gap-s wrap">
         <div className="daynav">
           <IconBtn icon="caret-left" label={t('prevDay')} onClick={() => set({ date: addDays(pick.date, -1) })} />

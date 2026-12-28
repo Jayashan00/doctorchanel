@@ -100,7 +100,7 @@ function MedSheet({ id, onClose }) {
   const s = useStore(); const me = useMe();
   const isNew = id === 'new';
   const m0 = s.meds.find((x) => x.id === id);
-  const [f, setF] = useState(() => (m0 ? { name: m0.name, strength: m0.strength, form: m0.form, price: m0.price, reorder: m0.reorder, cat: m0.cat || '' } : { name: '', strength: '', form: 'tab', price: '', reorder: 50, cat: '' }));
+  const [f, setF] = useState(() => (m0 ? { name: m0.name, strength: m0.strength, form: m0.form, price: m0.price, reorder: m0.reorder, cat: m0.cat || '', img: m0.img || '' } : { name: '', strength: '', form: 'tab', price: '', reorder: 50, cat: '', img: '' }));
   const [nb, setNb] = useState({ no: '', exp: addDays(today(), 365), qty: '', cost: '' });
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }));
   const save = () => {
@@ -119,7 +119,7 @@ function MedSheet({ id, onClose }) {
   return (
     <Sheet title={isNew ? t('inv.add') : `${m0.name} ${m0.strength}`} sub={isNew ? null : t('inStock', { n: medStock(m0) })} onClose={onClose} footer={<Btn kind="primary" block icon="check" onClick={save}>{t('save')}</Btn>}>
       <div className="form">
-        {!isNew && <ImgPick label={t('inv.img')} hint={t('inv.imgHint')} value={m0.img || medImg(m0)} size={300} onChange={(v) => update((d) => { d.meds.find((x) => x.id === id).img = v; })} />}
+        <ImgPick label={t('inv.img')} hint={t('inv.imgHint')} value={f.img || (m0 ? medImg(m0) : '')} size={360} onChange={(v) => set('img', v)} />
         <div className="row gap-s"><Field className="grow" label={t('inv.name')}><Input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Paracetamol" /></Field><Field className="w-lbl" label={t('inv.strength')}><Input value={f.strength} onChange={(e) => set('strength', e.target.value)} placeholder="500 mg" /></Field></div>
         <div className="row gap-s"><Field className="grow" label={t('inv.form')}><Select value={f.form} onChange={(e) => set('form', e.target.value)}>{FORMS.map((x) => <option key={x} value={x}>{t('form.' + x)}</option>)}</Select></Field><Field className="grow" label={t('inv.cat')}><Input value={f.cat} onChange={(e) => set('cat', e.target.value)} /></Field></div>
         <div className="row gap-s"><Field className="grow" label={t('inv.price')}><Input inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="0.00" /></Field><Field className="grow" label={t('inv.reorder')}><Input inputMode="numeric" value={f.reorder} onChange={(e) => set('reorder', e.target.value)} /></Field></div>

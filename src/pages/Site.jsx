@@ -1,6 +1,6 @@
 // Public site: photo hero with doctor search, doctor list and profiles, medicine pickup orders.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useStore, useMe, useTick, sessionsOn, sessionCtx, nextDays, createOrder, setOrder, docName } from '../store.js';
+import { useStore, useMe, useTick, sessionsOn, sessionCtx, nextDays, createOrder, setOrder, docName, soloDoctor } from '../store.js';
 import { t, L } from '../i18n.js';
 import { Icon, Btn, IconBtn, Field, Input, Area, Chips, Empty, Photo, DocFace, toast, ask, go } from '../ui.jsx';
 import { today, addDays, fmtDate, fmtTime, money, pad, telLink, waLink, prettyPhone, parseYmd, readImage, toMin } from '../utils.js';
@@ -38,9 +38,32 @@ export function SearchPanel({ init = {}, onChange, compact }) {
   );
 }
 
+// One-doctor practice: no search needed, the doctor and the next free numbers are right on the home page.
+function SoloPanel({ d }) {
+  const s = useStore(); const me = useMe();
+  const days = nextDays(s, d, 6);
+  const first = nextDays(s, d, 14).find((x) => x.first);
+  const now = sessionsOn(d, today()).map((se) => sessionCtx(s, d.id, today(), se.id)).find((c) => !['ended', 'cancelled'].includes(c.st.status));
+  return (
+    <div className="finder solo">
+      <a href={'#/dr/' + d.id} className="solo-face"><DocFace d={d} /></a>
+      <div className="solo-main">
+        <h2>{L(d.name)}</h2>
+        <div className="solo-spec">{t('spec.' + d.spec)}, {d.quals}</div>
+        <div className="solo-meta"><span><Icon n="medal" /> {t('expN', { n: d.exp })}</span><span><Icon n="translate" /> {(d.langs || []).map((x) => LANG_NAME[x]).join(', ')}</span><span><Icon n="hand-coins" /> {money(d.fee).replace('.00', '')}</span></div>
+        {now && <div className="solo-live"><SessionPill st={now.st} lang={me.lang} /><span>{t('nowServing')} <b>{now.current ? pad(now.current.token) : '–'}</b></span><span>{t('waitingN', { n: now.waiting.length })}</span></div>}
+      </div>
+      <div className="solo-book">
+        <div className="avail">{days.map((x) => <a key={x.date} href={x.first ? `#/book/${d.id}?d=${x.date}&s=${x.first.sess.id}` : undefined} className={`avail-d ${x.first ? 'ok' : ''}`}><span>{x.date === today() ? t('today') : fmtDate(x.date, me.lang, 'wd')}</span><b>{parseYmd(x.date).getDate()}</b><small>{!x.open ? '–' : x.left > 0 ? x.left : t('full')}</small></a>)}</div>
+        <button type="button" className="finder-go" disabled={!first} onClick={() => go(`/book/${d.id}?d=${first.date}&s=${first.first.sess.id}`)}><Icon n="calendar-plus" /> {t('bookNumber')}{first ? `: ${dayLabel(first.date, me.lang)}, ${fmtTime(first.first.sess.start, me.lang)}` : ''}</button>
+      </div>
+    </div>
+  );
+}
+
 function Hero() {
   const s = useStore();
-  const slides = (s.clinic.slides || []).filter(Boolean);
+  const slides = (s.clinic.slides || []).filter(Boolean); const solo = soloDoctor(s);
   const [i, setI] = useState(0);
   useEffect(() => { if (slides.length < 2) return; const id = setInterval(() => setI((x) => (x + 1) % slides.length), 5500); return () => clearInterval(id); }, [slides.length]);
   const lines = [['hero.1', 'hero.1s'], ['hero.2', 'hero.2s'], ['hero.3', 'hero.3s'], ['hero.4', 'hero.4s']];
@@ -53,7 +76,7 @@ function Hero() {
       <div className="hero2-shade" />
       <div className="hero2-text" key={i}>
         <h1>{t(ln[0])}</h1><p>{t(ln[1])}</p>
-        <div className="row gap-s wrap"><a className="btn accent" href="#/doctors"><Icon n="calendar-plus" /><span>{t('bookNow')}</span></a><a className="btn onDark" href="#/live"><Icon n="broadcast" /><span>{t('liveQueue')}</span></a></div>
+        <div className="row gap-s wrap"><a className="btn accent" href="#/doctors"><Icon n="calendar-plus" /><span>{solo ? t('bookNumber') : t('bookNow')}</span></a><a className="btn onDark" href="#/live"><Icon n="broadcast" /><span>{t('liveQueue')}</span></a></div>
       </div>
       {slides.length > 1 && !s.clinic.heroVideo && <div className="hero2-dots">{slides.map((_, k) => <button type="button" key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`${k + 1}`} />)}</div>}
     </section>
@@ -84,7 +107,7 @@ export function DoctorCard({ d, date }) {
 
 export function Home() {
   const s = useStore(); const me = useMe(); useTick();
-  const c = s.clinic;
+  const c = s.clinic; const solo = soloDoctor(s);
   const mine = myBookings(s, me.phone).filter((b) => b.date >= today() && ['booked', 'arrived', 'consulting', 'pharmacy'].includes(b.status)).sort((a, b) => (a.date + pad(a.token) < b.date + pad(b.token) ? -1 : 1));
   const live = [];
   s.doctors.forEach((d) => sessionsOn(d, today()).forEach((se) => { const x = sessionCtx(s, d.id, today(), se.id); if (!['ended', 'cancelled'].includes(x.st.status)) live.push(x); }));
@@ -93,10 +116,10 @@ export function Home() {
   return (
     <div className="site">
       <Hero />
-      <div className="finder-wrap"><SearchPanel /></div>
+      <div className="finder-wrap">{solo ? <SoloPanel d={solo} /> : <SearchPanel />}</div>
       <div className="site-body">
         {mine.length > 0 && <section><h2 className="sec-t">{t('heroMine')}</h2><div className="grid-2">{mine.slice(0, 2).map((b) => <Tracker key={b.id} b={b} />)}</div></section>}
-        {live.length > 0 && (
+        {!solo && live.length > 0 && (
           <section>
             <div className="sec-head"><h2 className="sec-t">{t('todayLive')}</h2><a className="link" href="#/live">{t('liveBoard')}</a></div>
             <div className="hscroll wide">
@@ -114,10 +137,10 @@ export function Home() {
           <h2 className="sec-t">{t('svc.title')}</h2>
           <div className="svc-grid">{services.map(([k, to, a, b]) => <a key={k} className="svc" href={'#' + to}><Photo src={px(SERVICE[k], 640, 420)} alt=""><Icon n="first-aid" fill /></Photo><div><b>{t(a)}</b><span>{t(b)}</span></div></a>)}</div>
         </section>
-        <section>
+        {!solo && <section>
           <div className="sec-head"><h2 className="sec-t">{t('ourDoctors')}</h2><a className="link" href="#/doctors">{t('seeAllDoctors')}</a></div>
           <div className="dgrid">{s.doctors.filter((d) => d.active).slice(0, 3).map((d) => <DoctorCard key={d.id} d={d} />)}</div>
-        </section>
+        </section>}
         <section className="steps">
           <h2 className="sec-t">{t('how.title')}</h2>
           <ol>{['how.1', 'how.2', 'how.3', 'how.4'].map((k, i) => <li key={k}><b>{i + 1}</b><span>{t(k)}</span></li>)}</ol>
@@ -171,7 +194,7 @@ export function DoctorPage({ id }) {
   return (
     <div className="site">
       <div className="site-body">
-        <div className="back-row"><IconBtn icon="arrow-left" label={t('back')} onClick={() => go('/doctors')} /><span className="muted">{t('ourDoctors')}</span></div>
+        <div className="back-row"><IconBtn icon="arrow-left" label={t('back')} onClick={() => go(soloDoctor(s) ? '/' : '/doctors')} /><span className="muted">{soloDoctor(s) ? t('tab.home') : t('ourDoctors')}</span></div>
         <section className="prof">
           <DocFace d={d} className="big" />
           <div className="prof-main">

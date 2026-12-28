@@ -7,7 +7,7 @@ import { makeSeed } from './seed.js';
 import { today, nowMin, toMin, fromMin, uid, localPhone, fmtTime, fmtDate, fill, appUrl } from './utils.js';
 import { tl, WA_DEFAULT } from './i18n.js';
 
-const KEY = 'suwaya_clinic_v4';
+const KEY = 'suwaya_clinic_v5';
 const mem = {};
 const ls = {
   get(k, s = 'localStorage') { try { return window[s].getItem(k); } catch { return mem[k] ?? null; } },
@@ -18,7 +18,7 @@ const ls = {
 function load() {
   try {
     const s = JSON.parse(ls.get(KEY));
-    if (!s || s.v !== 4) return null;
+    if (!s || s.v !== 5) return null;
     if (s.demo && s.seedDate !== today()) return null; // demo data is refreshed every day so the queue is always "today"
     return s;
   } catch { return null; }
@@ -412,3 +412,5 @@ export function nextDays(s, doc, n = 5) {
     return { date, open: cs.length > 0, left: cs.reduce((a, c) => a + c.left, 0), first: cs.find((c) => c.left > 0) || null };
   });
 }
+
+export const soloDoctor = (s) => { const a = s.doctors.filter((d) => d.active); return a.length === 1 ? a[0] : null; };

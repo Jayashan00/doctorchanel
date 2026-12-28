@@ -24,7 +24,7 @@ export function makeSeed() {
       sessions: [{ id: 's1', days: allDays, start: fromMin(liveStart), end: fromMin(liveEnd), max: 40 }, other], leave: [] },
     { id: 'd2', name: { en: 'Dr. Fathima Rizwan', si: 'වෛද්‍ය ෆාතිමා රිස්වාන්', ta: 'வைத்தியர் பாத்திமா ரிஸ்வான்' }, photo: px(38250861, 480, 560), gender: 'F', exp: 14, langs: ['ta', 'en', 'si'], bio: { en: 'Children\'s doctor for newborns to teenagers: growth and vaccination advice, fever, wheezing, allergies and feeding problems.', si: 'අලුත උපන් බිළිඳුන්ගේ සිට යෞවනයන් දක්වා ළමා රෝග වෛද්‍යවරියකි: වර්ධනය සහ එන්නත් උපදෙස්, උණ, හතිය, අසාත්මිකතා සහ ආහාර ගැටලු.', ta: 'பிறந்த குழந்தைகள் முதல் பதின்ம வயதினர் வரையான சிறுவர் நல வைத்தியர்: வளர்ச்சி மற்றும் தடுப்பூசி ஆலோசனை, காய்ச்சல், மூச்சிரைப்பு, ஒவ்வாமை மற்றும் உணவுப் பிரச்சினைகள்.' }, spec: 'paed', quals: 'MBBS, DCH, MD (Paediatrics)', slmc: '30217', fee: 2000, avgMin: 8, room: '2', active: true, signature: '', stamp: '',
       sessions: [{ id: 's1', days: [1, 2, 3, 4, 5, 6], start: '17:00', end: '20:00', max: 25 }], leave: [] },
-    { id: 'd3', name: { en: 'Dr. S. Kumaran', si: 'වෛද්‍ය එස්. කුමාරන්', ta: 'வைத்தியர் எஸ். குமரன்' }, photo: px(6762862, 480, 560), gender: 'M', exp: 18, langs: ['ta', 'en', 'si'], bio: { en: 'Physician for diabetes, blood pressure, cholesterol and thyroid conditions, with long-term follow-up and medication reviews.', si: 'දියවැඩියාව, රුධිර පීඩනය, කොලෙස්ටරෝල් සහ තයිරොයිඩ් රෝග සඳහා දිගුකාලීන පසු විපරම් සහ ඖෂධ සමාලෝචන සිදු කරන කායික රෝග වෛද්‍යවරයෙකි.', ta: 'நீரிழிவு, இரத்த அழுத்தம், கொலஸ்ட்ரோல் மற்றும் தைரொய்ட் நோய்களுக்கான வைத்தியர்; நீண்டகாலப் பின்தொடர்தல் மற்றும் மருந்து மீளாய்வுகளை மேற்கொள்கிறார்.' }, spec: 'diab', quals: 'MBBS, MD (Medicine)', slmc: '18842', fee: 2500, avgMin: 10, room: '2', active: true, signature: '', stamp: '',
+    { id: 'd3', name: { en: 'Dr. S. Kumaran', si: 'වෛද්‍ය එස්. කුමාරන්', ta: 'வைத்தியர் எஸ். குமரன்' }, photo: px(38618417, 480, 560), gender: 'M', exp: 18, langs: ['ta', 'en', 'si'], bio: { en: 'Physician for diabetes, blood pressure, cholesterol and thyroid conditions, with long-term follow-up and medication reviews.', si: 'දියවැඩියාව, රුධිර පීඩනය, කොලෙස්ටරෝල් සහ තයිරොයිඩ් රෝග සඳහා දිගුකාලීන පසු විපරම් සහ ඖෂධ සමාලෝචන සිදු කරන කායික රෝග වෛද්‍යවරයෙකි.', ta: 'நீரிழிவு, இரத்த அழுத்தம், கொலஸ்ட்ரோல் மற்றும் தைரொய்ட் நோய்களுக்கான வைத்தியர்; நீண்டகாலப் பின்தொடர்தல் மற்றும் மருந்து மீளாய்வுகளை மேற்கொள்கிறார்.' }, spec: 'diab', quals: 'MBBS, MD (Medicine)', slmc: '18842', fee: 2500, avgMin: 10, room: '2', active: true, signature: '', stamp: '',
       sessions: [{ id: 's1', days: [0, 2, 4, 6], start: '18:00', end: '20:30', max: 15 }], leave: [] },
     { id: 'd4', name: { en: 'Dr. Anoma Wijesinghe', si: 'වෛද්‍ය අනෝමා විජේසිංහ', ta: 'வைத்தியர் அனோமா விஜேசிங்க' }, photo: px(32254665, 480, 560), gender: 'F', exp: 11, langs: ['si', 'en'], spec: 'derm', quals: 'MBBS, MD (Dermatology)', slmc: '33104', fee: 2500, avgMin: 9, room: '3', active: true, signature: '', stamp: '',
       bio: { en: 'Skin, hair and nail conditions in adults and children: eczema, acne, fungal infections, allergic rashes and psoriasis.', si: 'වැඩිහිටියන්ගේ සහ දරුවන්ගේ සම, හිසකෙස් සහ නිය රෝග: දද, කුරුලෑ, දිලීර ආසාදන, අසාත්මික කුෂ්ඨ සහ සොරියාසිස්.', ta: 'பெரியவர்கள் மற்றும் குழந்தைகளின் தோல், முடி மற்றும் நக நோய்கள்: கரப்பான், முகப்பரு, பூஞ்சைத் தொற்று, ஒவ்வாமைத் தடிப்பு மற்றும் சொரியாசிஸ்.' },
@@ -33,6 +33,7 @@ export function makeSeed() {
       bio: { en: 'Ear, nose and throat problems: ear infections and wax, sinusitis, tonsillitis, hearing checks and snoring.', si: 'කන, නාසය සහ උගුර ආශ්‍රිත රෝග: කන් ආසාදන සහ කලාඳුරු, පීනස, ටොන්සිල් ප්‍රදාහය, ශ්‍රවණ පරීක්ෂා සහ ගෙරවීම.', ta: 'காது, மூக்கு, தொண்டைப் பிரச்சினைகள்: காது தொற்று மற்றும் குறும்பி, சைனஸ், டான்சில் அழற்சி, கேட்டல் பரிசோதனை மற்றும் குறட்டை.' },
       sessions: [{ id: 's1', days: [0, 2, 4, 5], start: '17:30', end: '20:00', max: 18 }], leave: [] },
   ];
+  doctors.length = 1; // sold per doctor: the demo is a single-doctor practice
 
   const patients = [
     P('p1', 'Kasun Jayawardena', '1990-03-14', 'M', '0770000001', { allergies: 'Penicillin' }),
@@ -82,7 +83,7 @@ export function makeSeed() {
   const tm = addDays(t, 1);
   [['p2', 'phone'], ['p6', 'walkin'], ['p11', 'online'], ['p3', 'whatsapp']].forEach(([pid, src], i) => bookings.push({ ...B(200 + i, pid, 'booked', src), token: i + 1, date: tm }));
   const d2day = [1, 2, 3, 4, 5, 6].includes(new Date().getDay()) ? t : tm;
-  [['p9', 'online'], ['p4', 'phone'], ['p13', 'online']].forEach(([pid, src], i) => bookings.push({ ...B(300 + i, pid, 'booked', src), doctorId: 'd2', token: i + 1, date: d2day, fee: 2000 }));
+  if (doctors.length > 1) [['p9', 'online'], ['p4', 'phone'], ['p13', 'online']].forEach(([pid, src], i) => bookings.push({ ...B(300 + i, pid, 'booked', src), doctorId: 'd2', token: i + 1, date: d2day, fee: 2000 }));
 
   const M = (id, name, strength, form, price, reorder, batches, cat = '') => ({ id, name, strength, form, price, reorder, cat, batches: batches.map(([qty, days, no], i) => ({ id: id + 'b' + i, no: no || `BN${String(Math.abs(days) * 7 + i * 13 + 1000).slice(0, 4)}`, exp: addDays(t, days), qty, cost: Math.round(price * 0.7 * 100) / 100 })) });
   const meds = [
@@ -138,9 +139,9 @@ export function makeSeed() {
   dispenses.push(Dp('x101', 'b101', 'c101', 'digital', 'done', itemsOf('c101'), { total: tot(itemsOf('c101')) + 1500, doneAt: now - 21 * 86400000 + 15 * m, createdAt: now - 21 * 86400000 }));
 
   return {
-    v: 4, rev: 1, demo: true, seedDate: t, orders: [],
+    v: 5, rev: 1, demo: true, seedDate: t, orders: [],
     clinic: {
-      name: { en: 'Suwaya Family Medical Centre', si: 'සුවය පවුල් වෛද්‍ය මධ්‍යස්ථානය', ta: 'சுவய குடும்ப மருத்துவ நிலையம்' },
+      name: { en: 'Dr. Nimal Perera Family Clinic', si: 'වෛද්‍ය නිමල් පෙරේරා පවුල් සායනය', ta: 'வைத்தியர் நிமல் பெரேரா குடும்ப மருத்துவ நிலையம்' },
       address: { en: 'No. 45, Temple Road, Maharagama', si: 'අංක 45, පන්සල පාර, මහරගම', ta: 'இல. 45, கோவில் வீதி, மகரகம' },
       phone: '0110000045', whatsapp: '0770000045', email: 'hello@suwaya.example', regNo: 'PHSRC/GP/0000', logo: '', mapUrl: 'https://maps.google.com/?q=Maharagama', heroVideo: '', slides: HERO.map((id) => px(id, 1400, 800)),
     },
@@ -151,7 +152,6 @@ export function makeSeed() {
       { id: 'u2', role: 'doctor', name: 'Dr. Nimal Perera', pin: '2222', doctorId: 'd1' },
       { id: 'u3', role: 'pharmacy', name: 'Rizna (Pharmacist)', pin: '3333' },
       { id: 'u4', role: 'admin', name: 'Clinic Owner', pin: '0000' },
-      { id: 'u5', role: 'doctor', name: 'Dr. Fathima Rizwan', pin: '4444', doctorId: 'd2' },
     ],
     sessionState: { [`d1|${t}|s1`]: { status: 'arrived', arrivedAt: now - 50 * m } },
     closedDays: {},

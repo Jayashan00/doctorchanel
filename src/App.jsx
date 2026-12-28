@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useStore, useMe, setMe, myChannels, markRead, notifText, getState } from './store.js';
+import { useStore, useMe, setMe, myChannels, markRead, notifText, getState, soloDoctor } from './store.js';
 import { setLang, t, L } from './i18n.js';
 import { Icon, IconBtn, Btn, Sheet, Overlays, useRoute, go, toast, Empty, Avatar } from './ui.jsx';
 import { fmtTs } from './utils.js';
@@ -111,7 +111,7 @@ export function Shell({ tabs, active, sub, children, staff }) {
 
 const PATIENT_TABS = () => [
   { id: 'home', to: '/', icon: 'house', label: t('tab.home') },
-  { id: 'doctors', to: '/doctors', icon: 'stethoscope', label: t('tab.doctors') },
+  soloDoctor(getState()) ? { id: 'doctors', to: '/dr/' + soloDoctor(getState()).id, icon: 'calendar-plus', label: t('tab.book') } : { id: 'doctors', to: '/doctors', icon: 'stethoscope', label: t('tab.doctors') },
   { id: 'my', to: '/my', icon: 'ticket', label: t('tab.myS') },
   { id: 'medicine', to: '/medicine', icon: 'pill', label: t('tab.med') },
   { id: 'me', to: '/me', icon: 'user-circle', label: t('tab.me') },
@@ -127,7 +127,7 @@ function Guard({ role, children }) {
 }
 
 export default function App() {
-  const me = useMe(); const r = useRoute();
+  const me = useMe(); const r = useRoute(); const st = useStore(); const solo = soloDoctor(st);
   setLang(me.lang);
   useEffect(() => { document.documentElement.lang = me.lang; document.title = L(getState().clinic.name); }, [me.lang]);
   const p = r.parts[0] || 'home';
@@ -135,7 +135,7 @@ export default function App() {
   let page;
   const patient = (id, el) => <Shell tabs={PATIENT_TABS()} active={id}>{el}</Shell>;
   if (p === 'home') page = patient('home', <Home />);
-  else if (p === 'doctors' || (p === 'book' && !r.parts[1])) page = patient('doctors', <Doctors key={JSON.stringify(r.q)} q={r.q} />);
+  else if (p === 'doctors' || (p === 'book' && !r.parts[1])) page = patient('doctors', solo ? <DoctorPage id={solo.id} /> : <Doctors key={JSON.stringify(r.q)} q={r.q} />);
   else if (p === 'dr') page = patient('doctors', <DoctorPage id={r.parts[1]} />);
   else if (p === 'medicine') page = patient('medicine', <Medicine />);
   else if (p === 'book') page = patient('doctors', <Book key={r.path + (r.q.d || '') + (r.q.s || '') + (r.q.re || '')} doctorId={r.parts[1]} q={r.q} />);
