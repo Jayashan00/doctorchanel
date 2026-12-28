@@ -6,6 +6,7 @@ import { Icon, Btn, IconBtn, Field, Input, Area, Chips, Empty, Photo, DocFace, t
 import { today, addDays, fmtDate, fmtTime, money, pad, telLink, waLink, prettyPhone, parseYmd, readImage, toMin } from '../utils.js';
 import { px, SERVICE, medImg } from '../photos.js';
 import { Tracker, SessionPill, SignIn, myBookings } from './Patient.jsx';
+import { MadeBy } from '../vendor.jsx';
 
 const LANG_NAME = { si: 'සිංහල', en: 'English', ta: 'தமிழ்' };
 const dayLabel = (d, lang) => (d === today() ? t('today') : d === addDays(today(), 1) ? t('tomorrow') : fmtDate(d, lang, 'short'));
@@ -154,6 +155,7 @@ export function Home() {
           </div>
         </section>
         <footer className="foot"><span>{t('photoNote')}</span><a className="link" href="#/login?staff=1">{t('staffLogin')}</a></footer>
+        <MadeBy />
       </div>
     </div>
   );

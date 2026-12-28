@@ -527,3 +527,15 @@ section { display: flex; flex-direction: column; gap: 10px; } section .sec-head 
 .pin-note { background: var(--kaha-l); color: #5c3d00; border-radius: 8px; padding: 6px 9px; font-weight: 600; display: flex; gap: 6px; }
 .logmore summary { cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: center; padding: 6px 0; list-style: none; color: var(--lagoon); } .logmore summary::-webkit-details-marker { display: none; } .logmore > div { margin-top: 6px; }
 .pincard.on { border-color: var(--kaha); background: #fffbef; } .pincard .ph-push-pin, .pincard .ph-fill.ph-push-pin { color: #b47a00; font-size: 1.3rem; }
+
+/* Developer credit (Nodemor.io) */
+.madeby { background: #0a0a0c; color: #fff; border-radius: var(--r); padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 8px; }
+.mb-who { display: flex; flex-direction: column; gap: 6px; } .mb-who small { font-size: 0.74rem; color: #a9adb8; }
+.mb-logo { display: inline-flex; } .mb-logo img { height: 34px; width: auto; display: block; }
+.mb-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.9rem; }
+.mb-links a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; } .mb-links a:hover span { text-decoration: underline; } .mb-links .ph, .mb-links i { color: #a78bfa; }
+.mb-links a:focus-visible, .mb-logo:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; border-radius: 4px; }
+.madeby-line { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 14px 28px; margin-top: auto; color: var(--muted); } .madeby-line small { font-size: 0.76rem; } .madeby-line .mb-logo img { height: 26px; }
+.support .mb-logo img { height: 30px; } .support-btns { display: flex; flex-wrap: wrap; gap: 8px; } .support-btns .btn { flex: 1 1 200px; }
+@media (max-width: 560px) { .madeby { flex-direction: column; align-items: flex-start; } .mb-links { flex-direction: column; gap: 2px; } }
+@media print { .madeby, .madeby-line { display: none; } }

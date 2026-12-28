@@ -7,6 +7,7 @@ import { today, addDays, fmtDate, fmtTime, money, uid, downloadFile, ymd } from 
 import { SPECS } from '../seed.js';
 import { Shell } from '../App.jsx';
 import { DaySummary, LogList, QrCards } from './Reception.jsx';
+import { SupportCard } from '../vendor.jsx';
 import { TemplateSetup, ImgPick } from './Doctor.jsx';
 
 const LANGS = [['si', 'සිංහල'], ['en', 'English'], ['ta', 'தமிழ்']];
@@ -234,13 +235,14 @@ function Tools() {
   return (
     <>
       <h1>{t('tab.tools')}</h1>
-      <Chips className="scroll" value={sec} onChange={setSec} options={[{ v: 'msg', l: t('adm.messages'), icon: 'whatsapp-logo' }, { v: 'tpl', l: t('tab.template'), icon: 'signature' }, { v: 'qr', l: 'QR', icon: 'qr-code' }, { v: 'rep', l: t('tab.reports'), icon: 'chart-bar' }, { v: 'log', l: t('log'), icon: 'clock-clockwise' }, { v: 'data', l: t('adm.data'), icon: 'database' }]} />
+      <Chips className="scroll" value={sec} onChange={setSec} options={[{ v: 'msg', l: t('adm.messages'), icon: 'whatsapp-logo' }, { v: 'tpl', l: t('tab.template'), icon: 'signature' }, { v: 'qr', l: 'QR', icon: 'qr-code' }, { v: 'rep', l: t('tab.reports'), icon: 'chart-bar' }, { v: 'log', l: t('log'), icon: 'clock-clockwise' }, { v: 'data', l: t('adm.data'), icon: 'database' }, { v: 'help', l: t('by.support'), icon: 'headset' }]} />
       {sec === 'msg' && <Messages />}
       {sec === 'tpl' && <><Chips className="scroll" value={doc} onChange={setDoc} options={s.doctors.map((d) => ({ v: d.id, l: L(d.name) }))} /><TemplateSetup key={doc} doctorId={doc} /></>}
       {sec === 'qr' && <QrCards />}
       {sec === 'rep' && <Reports />}
       {sec === 'log' && <LogList limit={200} />}
       {sec === 'data' && <Data />}
+      {sec === 'help' && <SupportCard />}
     </>
   );
 }

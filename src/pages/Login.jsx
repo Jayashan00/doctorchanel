@@ -3,6 +3,7 @@ import { useStore, useMe, setMe } from '../store.js';
 import { t } from '../i18n.js';
 import { Icon, Btn, Seg, Sheet, Field, Input, go, toast, Avatar } from '../ui.jsx';
 import { Brand, LangSwitch, staffHome } from '../App.jsx';
+import { MadeByLine } from '../vendor.jsx';
 import { SignIn } from './Patient.jsx';
 
 const ROLE_ICON = { reception: 'headset', doctor: 'stethoscope', pharmacy: 'pill', admin: 'gear' };
@@ -41,6 +42,7 @@ export function Login({ q }) {
           </>
         )}
       </div>
+      <MadeByLine />
       {pinFor && (
         <Sheet title={pinFor.name} sub={t('enterPin')} onClose={() => setPinFor(null)} footer={<Btn kind="primary" block icon="lock-key" onClick={tryPin}>{t('signIn')}</Btn>}>
           <Field label="PIN"><Input autoFocus type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryPin()} placeholder="••••" /></Field>

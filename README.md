@@ -91,3 +91,7 @@ src/assets/          fonts (Figtree, Bricolage Grotesque, Noto Sans Sinhala/Tami
 
 Demo data refreshes every day while demo mode is on. Use **Admin > Settings > Data > Start with real patients**
 to clear the samples and keep your doctors, staff, medicines and settings.
+
+## Developer credit
+
+The "System by Nodemor.io" strip (public home page footer, sign-in page, and Admin > Settings > System support) comes from `src/vendor.jsx`. Change the phone numbers, email or website there. The logo files are `src/assets/nodemor-light.png` (for dark backgrounds) and `src/assets/nodemor-dark.png` (for light backgrounds).
