@@ -80,6 +80,7 @@ export function makeSeed() {
   // A past visit (records) and a few future bookings (calendar).
   const past = addDays(t, -21);
   bookings.push({ ...B(101, 'p1', 'done', 'online', { paid: true, lang: 'en' }), id: 'b101', token: 9, date: past, startedAt: now - 21 * 86400000, endedAt: now - 21 * 86400000 + 7 * m, doneAt: now - 21 * 86400000 + 15 * m });
+  bookings.push({ ...B(102, 'p8', 'done', 'walkin', { lang: 'ta' }), id: 'b102', token: 4, date: addDays(t, -30), startedAt: now - 30 * 86400000, endedAt: now - 30 * 86400000 + 6 * m, doneAt: now - 30 * 86400000 + 12 * m });
   const tm = addDays(t, 1);
   [['p2', 'phone'], ['p6', 'walkin'], ['p11', 'online'], ['p3', 'whatsapp']].forEach(([pid, src], i) => bookings.push({ ...B(200 + i, pid, 'booked', src), token: i + 1, date: tm }));
   const d2day = [1, 2, 3, 4, 5, 6].includes(new Date().getDay()) ? t : tm;
@@ -129,6 +130,7 @@ export function makeSeed() {
     C('c5', 'b5', 'p5', t, { complaint: 'Sore throat and fever, 2 days', diagnosis: 'Acute tonsillitis', vitals: { temp: '38.2', pulse: '92' }, rx: [rx('m2', 1, 'tds', 5), rx('m1', 2, 'tds', 3), rx('m20', 1, 'bd', 5)] }),
     C('c6', 'b6', 'p7', t, { complaint: 'Gastritis symptoms', diagnosis: 'Dyspepsia', rxMode: 'handwritten' }),
     C('c101', 'b101', 'p1', past, { ts: now - 21 * 86400000, complaint: 'Fever, body aches', diagnosis: 'Viral fever', vitals: { temp: '38.6', bp: '120/80', pulse: '90', weight: '71' }, advice: 'Drink plenty of fluids. Return if fever continues beyond 3 days.', rx: [rx('m1', 2, 'tds', 3), rx('m19', 1, 'tds', 2), rx('m5', 1, 'nocte', 3)], tests: ['FBC (Full Blood Count)', 'Dengue NS1 Antigen'], nextVisit: addDays(past, 3) }),
+    C('c102', 'b102', 'p8', addDays(t, -30), { ts: now - 30 * 86400000, complaint: 'Pressure check', diagnosis: 'Hypertension', vitals: { bp: '150/95', pulse: '84', weight: '82' }, rx: [rx('m11', 1, 'mane', 30), rx('m12', 1, 'nocte', 30)], pin: true, pinNote: 'Blood pressure patient since 2021. Monthly review. Avoid Diclofenac (gastric pain).' }),
   ];
   const Dp = (id, bookingId, consultId, mode, status, items, extra = {}) => ({ id, bookingId, consultId, mode, status, items, consultFee: 0, createdAt: now - 20 * m, ...extra });
   const itemsOf = (cid) => consults.find((c) => c.id === cid).rx.map((r) => ({ medId: r.medId, name: r.name, qty: r.qty, price: meds.find((x) => x.id === r.medId).price }));
@@ -138,8 +140,9 @@ export function makeSeed() {
   dispenses.push(Dp('x6', 'b6', 'c6', 'handwritten', 'pending', []));
   dispenses.push(Dp('x101', 'b101', 'c101', 'digital', 'done', itemsOf('c101'), { total: tot(itemsOf('c101')), match: true, doneAt: now - 21 * 86400000 + 15 * m, createdAt: now - 21 * 86400000 }));
 
+  dispenses.push(Dp('x102', 'b102', 'c102', 'digital', 'done', itemsOf('c102'), { total: tot(itemsOf('c102')), match: true, doneAt: now - 30 * 86400000 + 12 * m, createdAt: now - 30 * 86400000 }));
   return {
-    v: 6, rev: 1, demo: true, seedDate: t, orders: [],
+    v: 7, rev: 1, demo: true, seedDate: t, orders: [],
     clinic: {
       name: { en: 'Dr. Nimal Perera Dispensary', si: 'වෛද්‍ය නිමල් පෙරේරා බෙහෙත් ශාලාව', ta: 'வைத்தியர் நிமல் பெரேரா மருந்தகம்' },
       address: { en: 'No. 45, Temple Road, Maharagama', si: 'අංක 45, පන්සල පාර, මහරගම', ta: 'இல. 45, கோவில் வீதி, மகரகம' },

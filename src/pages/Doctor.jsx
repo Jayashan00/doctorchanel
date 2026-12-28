@@ -12,6 +12,7 @@ import { QueueBoard, PatientsTab, usePick } from './Reception.jsx';
 import { Inventory } from './Pharmacy.jsx';
 import { Reports } from './Admin.jsx';
 import { openDoc, DocPaper } from './Print.jsx';
+import { PatientLog } from './Log.jsx';
 
 const FREQS = ['od', 'bd', 'tds', 'qid', 'mane', 'nocte', 'sos'];
 const QUICK = ['fever', 'cough', 'cold', 'pain', 'head', 'gastric', 'wheeze', 'loose', 'bp', 'sugar', 'wound'];
@@ -86,7 +87,7 @@ function Consult({ bookingId }) {
   const vit = (k, v) => setC((o) => ({ ...o, vitals: { ...o.vitals, [k]: v } }));
   const hist = patientHistory(s, p.id).filter((x) => x.bookingId !== bookingId && x.rxMode !== 'draft');
   const last = hist.find((h) => Object.values(h.vitals || {}).some(Boolean));
-  const data = () => ({ vitals: c.vitals, complaint: c.complaint, diagnosis: c.diagnosis, advice: c.advice, rx: c.rx.map((r) => ({ ...r, dose: Number(r.dose) || 1, days: Number(r.days) || 1, qty: Number(r.qty) || 0 })), charge: c.charge, tests: c.tests, referral: c.referral && (c.referral.to || c.referral.reason) ? c.referral : null, cert: c.cert && c.cert.days ? c.cert : null, nextVisit: c.nextVisit, allergies: c.allergies });
+  const data = () => ({ vitals: c.vitals, complaint: c.complaint, diagnosis: c.diagnosis, advice: c.advice, rx: c.rx.map((r) => ({ ...r, dose: Number(r.dose) || 1, days: Number(r.days) || 1, qty: Number(r.qty) || 0 })), charge: c.charge, pin: !!c.pin, pinNote: c.pin ? (c.pinNote || '') : '', tests: c.tests, referral: c.referral && (c.referral.to || c.referral.reason) ? c.referral : null, cert: c.cert && c.cert.days ? c.cert : null, nextVisit: c.nextVisit, allergies: c.allergies });
   const print = (type) => {
     const d = data(); delete d.allergies;
     saveConsultDraft(bookingId, d);
@@ -115,19 +116,10 @@ function Consult({ bookingId }) {
         <Field label={<><Icon n="warning" fill /> {t('allergies')}</>}><Input value={c.allergies} onChange={(e) => set('allergies', e.target.value)} placeholder={t('ph.allergies')} /></Field>
       </div>
 
-      {hist.length > 0 && (
-        <details className="card hist">
-          <summary><Icon n="clock-clockwise" /> {t('pastVisits')} ({hist.length})</summary>
-          {hist.slice(0, 6).map((h) => (
-            <div key={h.id} className="hist-i">
-              <div className="row gap-s"><b className="grow">{fmtDate(h.date, me.lang, 'full')}</b>{h.rx.length > 0 && <Btn size="sm" kind="soft" icon="copy" onClick={() => { set('rx', [...c.rx, ...h.rx.map((r) => ({ ...r, id: uid('r') }))]); toast(t('rxRepeated')); }}>{t('repeatRx')}</Btn>}</div>
-              <div>{h.diagnosis}{h.complaint ? ` (${h.complaint})` : ''}</div>
-              {h.rx.length > 0 && <div className="muted small">{h.rx.map((r) => r.name).join(', ')}</div>}
-              {h.tests.length > 0 && <div className="muted small"><Icon n="flask" /> {h.tests.join(', ')}</div>}
-            </div>
-          ))}
-        </details>
-      )}
+      <div className="card">
+        <h2><Icon n="clock-clockwise" /> {t('medLog')}</h2>
+        <PatientLog patientId={p.id} except={bookingId} onRepeat={(rx) => { set('rx', [...c.rx, ...rx.map((r) => ({ ...r, id: uid('r') }))]); toast(t('rxRepeated')); }} />
+      </div>
 
       <div className="card form">
         <h2><Icon n="notepad" /> {t('quick')}</h2>
@@ -150,6 +142,11 @@ function Consult({ bookingId }) {
       <div className="card">
         <h2><Icon n="prescription" /> {t('doc.rx')}</h2>
         <RxBuilder rx={c.rx} setRx={(v) => set('rx', v)} allergies={c.allergies} />
+      </div>
+
+      <div className={`card form pincard ${c.pin ? 'on' : ''}`}>
+        <label className="check head"><input type="checkbox" checked={!!c.pin} onChange={(e) => set('pin', e.target.checked)} /><Icon n="push-pin" fill={!!c.pin} /><span><b>{t('pinVisit')}</b><br /><span className="muted small">{t('pinHint')}</span></span></label>
+        {c.pin && <Field label={t('pinNote')}><Area value={c.pinNote || ''} onChange={(e) => set('pinNote', e.target.value)} placeholder={t('ph.pinNote')} /></Field>}
       </div>
 
       <div className="card">

@@ -520,3 +520,10 @@ section { display: flex; flex-direction: column; gap: 10px; } section .sec-head 
 .chg { display: flex; flex-direction: column; gap: 4px; }
 .paper.rcpt { align-items: stretch; text-align: left; font-size: 9pt; gap: 1mm; } .rcpt .tk-clinic, .rcpt .tk-row { text-align: center; } .rc-line { border-top: 1px dashed #333; margin: 1.5mm 0; }
 .rc-two { display: flex; justify-content: space-between; gap: 3mm; } .rc-total { font-size: 12pt; margin-top: 1mm; } .rc-item { display: grid; grid-template-columns: 1fr auto; gap: 0 3mm; } .rc-item span:first-child { grid-column: 1 / -1; font-weight: 700; } .rc-item b { text-align: right; }
+
+/* patient medicine history */
+.visit { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 0.92rem; }
+.visit.pin { border-color: var(--kaha); background: #fffbef; } .visit .ph-push-pin { color: #b47a00; } .visit-dx { font-weight: 700; }
+.pin-note { background: var(--kaha-l); color: #5c3d00; border-radius: 8px; padding: 6px 9px; font-weight: 600; display: flex; gap: 6px; }
+.logmore summary { cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: center; padding: 6px 0; list-style: none; color: var(--lagoon); } .logmore summary::-webkit-details-marker { display: none; } .logmore > div { margin-top: 6px; }
+.pincard.on { border-color: var(--kaha); background: #fffbef; } .pincard .ph-push-pin, .pincard .ph-fill.ph-push-pin { color: #b47a00; font-size: 1.3rem; }

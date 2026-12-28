@@ -7,6 +7,7 @@ import { today, addDays, fmtDate, fmtTime, fmtTs, validPhone, localPhone, pretty
 import { Shell } from '../App.jsx';
 import { SessionPill, ageText, DobInput, validDob, DateStrip } from './Patient.jsx';
 import { openDoc } from './Print.jsx';
+import { PatientLog } from './Log.jsx';
 
 export function usePick(lockDoctorId) {
   const s = useStore();
@@ -343,6 +344,7 @@ export function PatientsTab({ onBook }) {
             <a className="btn wa" href={waLink(p.whatsapp || p.phone)} target="_blank" rel="noreferrer"><Icon n="whatsapp-logo" fill /><span>WhatsApp</span></a>
           </div>
           {p.allergies && <div className="banner danger"><Icon n="warning" fill /><div><b>{t('allergies')}</b><div>{p.allergies}</div></div></div>}
+          {me.staff && ['doctor', 'admin'].includes(me.staff.role) && <><h3>{t('medLog')}</h3><PatientLog patientId={p.id} /></>}
           <h3>{t('visits')} ({visits.length})</h3>
           <div className="list">
             {visits.map((b) => { const c = s.consults.find((x) => x.bookingId === b.id && x.rxMode !== 'draft'); return (

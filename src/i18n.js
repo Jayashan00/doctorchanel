@@ -770,6 +770,17 @@ const D = {
   matched: ['As prescribed', 'නියම කළ ලෙසම', 'பரிந்துரைத்தபடி'],
   changed: ['Changed', 'වෙනස් කර ඇත', 'மாற்றப்பட்டது'],
   'n.dispensedDiff': ['Number {token}, {name}: medicine given, but not exactly as prescribed. Check "Medicine given today".', 'අංක {token}, {name}: බෙහෙත් දුන්නා, නමුත් නියම කළ ලෙසම නොවේ. "අද දුන් බෙහෙත්" බලන්න.', 'இலக்கம் {token}, {name}: மருந்து வழங்கப்பட்டது, ஆனால் பரிந்துரைத்தபடி அல்ல. "இன்று வழங்கிய மருந்துகள்" பார்க்கவும்.'],
+
+  // ---- patient medicine history and important records ----
+  medLog: ['Medicine history of this patient', 'මෙම රෝගියාගේ බෙහෙත් ඉතිහාසය', 'இந்த நோயாளரின் மருந்து வரலாறு'],
+  allVisits: ['All earlier visits', 'පෙර සියලු පැමිණීම්', 'முந்தைய அனைத்து வருகைகள்'],
+  pinned: ['Important records', 'වැදගත් වාර්තා', 'முக்கிய பதிவுகள்'],
+  given: ['Actually given', 'ඇත්තටම දුන් බෙහෙත්', 'உண்மையில் வழங்கியவை'],
+  noLogYet: ['No earlier visits for this patient.', 'මෙම රෝගියාගේ පෙර පැමිණීම් නැත.', 'இந்த நோயாளருக்கு முந்தைய வருகைகள் இல்லை.'],
+  pinVisit: ['Save this visit as an important record', 'මෙම පැමිණීම වැදගත් වාර්තාවක් ලෙස සුරකින්න', 'இந்த வருகையை முக்கிய பதிவாகச் சேமி'],
+  pinHint: ['The illness, medicines and your note stay at the top every time this patient comes.', 'රෝගය, බෙහෙත් සහ ඔබගේ සටහන මෙම රෝගියා එන සෑම වාරයකම ඉහළින්ම පෙනේ.', 'நோய், மருந்துகள் மற்றும் உங்கள் குறிப்பு இந்த நோயாளர் வரும் ஒவ்வொரு முறையும் மேலே தெரியும்.'],
+  pinNote: ['Important note', 'වැදගත් සටහන', 'முக்கிய குறிப்பு'],
+  'ph.pinNote': ['For example: diabetic since 2019, do not give Diclofenac', 'උදා: 2019 සිට දියවැඩියාව, Diclofenac දෙන්න එපා', 'உதா: 2019 முதல் நீரிழிவு, Diclofenac கொடுக்க வேண்டாம்'],
 };
 
 // WhatsApp texts. Staff can edit these in Admin > Settings > WhatsApp messages.
