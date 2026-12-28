@@ -1,0 +1,10 @@
+{
+  "name": "Suwaya - Clinic & Dispensary",
+  "short_name": "Suwaya",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F5F4",
+  "theme_color": "#0E4F5C",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
